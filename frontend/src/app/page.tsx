@@ -1,17 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { WalletButton } from "@/components/WalletButton";
 import { SwapCard } from "@/components/SwapCard";
 import { EducationPanel } from "@/components/EducationPanel";
 import { StepVisualizer } from "@/components/StepVisualizer";
 import { CommitmentExplorer } from "@/components/CommitmentExplorer";
+import { ShieldPanel } from "@/components/ShieldPanel";
 import { usePrivateSwap } from "@/hooks/usePrivateSwap";
+import { usePrivacyPool } from "@/hooks/usePrivacyPool";
 
 export default function Home() {
   const [showEducation, setShowEducation] = useState(false);
   const [showExplorer, setShowExplorer] = useState(false);
+  const [showShield, setShowShield] = useState(false);
   const { state: swapState } = usePrivateSwap();
+  const { refetch: refetchPool } = usePrivacyPool();
+
+  const handleDepositChange = useCallback(() => {
+    refetchPool();
+  }, [refetchPool]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -120,6 +128,11 @@ export default function Home() {
               currentStep={swapState.step}
               commitment={swapState.secrets?.secretIn}
               nullifier={swapState.secrets?.nullifierIn}
+            />
+            <ShieldPanel
+              isOpen={showShield}
+              onToggle={() => setShowShield(!showShield)}
+              onDepositChange={handleDepositChange}
             />
             <CommitmentExplorer
               isOpen={showExplorer}

@@ -131,3 +131,53 @@ export function getPrivacyScoreDescription(score: AnonymityInfo["privacyScore"])
       return "Low anonymity - the privacy pool needs more deposits";
   }
 }
+
+// ============ Shielded Deposit Storage ============
+
+export interface ShieldedDeposit {
+  commitment: Hex;
+  secret: Hex;
+  nullifier: Hex;
+  amount: string; // Stored as string for JSON serialization
+  token: Address;
+  tokenSymbol: string;
+  tokenDecimals: number;
+  timestamp: number;
+  txHash: Hex;
+}
+
+const SHIELDED_DEPOSITS_KEY = "shielded_deposits";
+
+export function storeShieldedDeposit(deposit: ShieldedDeposit): void {
+  if (typeof window === "undefined") return;
+
+  const existing = getShieldedDeposits();
+  existing.push(deposit);
+  localStorage.setItem(SHIELDED_DEPOSITS_KEY, JSON.stringify(existing));
+}
+
+export function getShieldedDeposits(): ShieldedDeposit[] {
+  if (typeof window === "undefined") return [];
+
+  const stored = localStorage.getItem(SHIELDED_DEPOSITS_KEY);
+  if (!stored) return [];
+
+  try {
+    return JSON.parse(stored) as ShieldedDeposit[];
+  } catch {
+    return [];
+  }
+}
+
+export function removeShieldedDeposit(commitment: Hex): void {
+  if (typeof window === "undefined") return;
+
+  const existing = getShieldedDeposits();
+  const filtered = existing.filter(d => d.commitment !== commitment);
+  localStorage.setItem(SHIELDED_DEPOSITS_KEY, JSON.stringify(filtered));
+}
+
+export function getShieldedDepositByCommitment(commitment: Hex): ShieldedDeposit | null {
+  const deposits = getShieldedDeposits();
+  return deposits.find(d => d.commitment === commitment) ?? null;
+}
