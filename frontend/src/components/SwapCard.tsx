@@ -154,6 +154,7 @@ export function SwapCard() {
           abi: MockTokenABI,
           functionName: "faucet",
           args: [amount],
+          gas: BigInt(150000), // Explicit gas limit to avoid estimation issues
         });
         // Refetch balances after faucet
         setTimeout(() => {
