@@ -5,7 +5,7 @@ import { useAccount, useWriteContract } from "wagmi";
 import { formatUnits, parseUnits, type Address } from "viem";
 import { TOKENS, CONTRACT_ADDRESSES, FAUCET_AMOUNTS } from "@/lib/constants";
 import { useQuote, useSlippage } from "@/hooks/useQuote";
-import { usePrivateSwap, useTokenBalance } from "@/hooks/usePrivateSwap";
+import { usePrivateSwap, useTokenBalance, useFaucetCooldown, formatCooldownTime } from "@/hooks/usePrivateSwap";
 import { MockTokenABI } from "@/lib/contracts";
 
 type TokenKey = "WETH" | "USDC";
@@ -104,6 +104,26 @@ export function SwapCard() {
     address
   );
 
+  // Faucet cooldown tracking
+  const wethCooldown = useFaucetCooldown(TOKENS.WETH.address as Address, address);
+  const usdcCooldown = useFaucetCooldown(TOKENS.USDC.address as Address, address);
+  const [faucetStatus, setFaucetStatus] = useState<{ loading: TokenKey | null; error: string | null }>({
+    loading: null,
+    error: null,
+  });
+  const [cooldownTick, setCooldownTick] = useState(0);
+
+  // Update cooldown display every second
+  useEffect(() => {
+    const hasActiveCooldown = wethCooldown.isInCooldown || usdcCooldown.isInCooldown;
+    if (!hasActiveCooldown) return;
+
+    const interval = setInterval(() => {
+      setCooldownTick(t => t + 1);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [wethCooldown.isInCooldown, usdcCooldown.isInCooldown]);
+
   const { quote, isLoading: isQuoteLoading } = useQuote(
     tokenIn,
     tokenOut,
@@ -149,10 +169,23 @@ export function SwapCard() {
   const handleFaucet = useCallback(
     async (token: TokenKey) => {
       const tokenInfo = TOKENS[token];
+      const cooldown = token === "WETH" ? wethCooldown : usdcCooldown;
+
+      // Check cooldown first
+      if (cooldown.isInCooldown) {
+        setFaucetStatus({
+          loading: null,
+          error: `Please wait ${formatCooldownTime(cooldown.remainingSeconds)} before requesting more ${token}`,
+        });
+        return;
+      }
+
       const amount =
         token === "WETH"
           ? parseUnits(FAUCET_AMOUNTS.WETH, 18)
           : parseUnits(FAUCET_AMOUNTS.USDC, 6);
+
+      setFaucetStatus({ loading: token, error: null });
 
       try {
         await writeContractAsync({
@@ -162,16 +195,34 @@ export function SwapCard() {
           args: [amount],
           gas: BigInt(150000), // Explicit gas limit to avoid estimation issues
         });
-        // Refetch balances after faucet
+        setFaucetStatus({ loading: null, error: null });
+        // Refetch balances and cooldown after faucet
         setTimeout(() => {
           refetchBalanceIn();
           refetchBalanceOut();
+          wethCooldown.refetch();
+          usdcCooldown.refetch();
         }, 2000);
-      } catch (error) {
+      } catch (error: unknown) {
         console.error("Faucet failed:", error);
+        // Parse error message for better feedback
+        let errorMessage = "Faucet request failed";
+        const errorStr = error instanceof Error ? error.message : String(error);
+
+        if (errorStr.includes("FaucetCooldown") || errorStr.includes("cooldown")) {
+          errorMessage = "Please wait 1 hour between faucet requests";
+          // Refetch cooldown status
+          cooldown.refetch();
+        } else if (errorStr.includes("FaucetAmountTooHigh")) {
+          errorMessage = "Requested amount exceeds maximum";
+        } else if (errorStr.includes("rejected") || errorStr.includes("denied")) {
+          errorMessage = "Transaction rejected by user";
+        }
+
+        setFaucetStatus({ loading: null, error: errorMessage });
       }
     },
-    [writeContractAsync, refetchBalanceIn, refetchBalanceOut]
+    [writeContractAsync, refetchBalanceIn, refetchBalanceOut, wethCooldown, usdcCooldown]
   );
 
   const handleSwap = useCallback(async () => {
@@ -437,17 +488,54 @@ export function SwapCard() {
           <div className="flex gap-2">
             <button
               onClick={() => handleFaucet("WETH")}
-              className="flex-1 px-3 py-2 bg-card hover:bg-card-hover border border-border rounded-xl text-sm transition-colors"
+              disabled={faucetStatus.loading === "WETH" || wethCooldown.isInCooldown}
+              className={`flex-1 px-3 py-2 border border-border rounded-xl text-sm transition-colors ${
+                wethCooldown.isInCooldown
+                  ? "bg-card/50 text-muted cursor-not-allowed"
+                  : "bg-card hover:bg-card-hover"
+              }`}
             >
-              Get {FAUCET_AMOUNTS.WETH} WETH
+              {faucetStatus.loading === "WETH" ? (
+                <span className="flex items-center justify-center gap-2">
+                  <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  Requesting...
+                </span>
+              ) : wethCooldown.isInCooldown ? (
+                <span className="text-xs">{formatCooldownTime(wethCooldown.remainingSeconds)}</span>
+              ) : (
+                `Get ${FAUCET_AMOUNTS.WETH} WETH`
+              )}
             </button>
             <button
               onClick={() => handleFaucet("USDC")}
-              className="flex-1 px-3 py-2 bg-card hover:bg-card-hover border border-border rounded-xl text-sm transition-colors"
+              disabled={faucetStatus.loading === "USDC" || usdcCooldown.isInCooldown}
+              className={`flex-1 px-3 py-2 border border-border rounded-xl text-sm transition-colors ${
+                usdcCooldown.isInCooldown
+                  ? "bg-card/50 text-muted cursor-not-allowed"
+                  : "bg-card hover:bg-card-hover"
+              }`}
             >
-              Get {FAUCET_AMOUNTS.USDC} USDC
+              {faucetStatus.loading === "USDC" ? (
+                <span className="flex items-center justify-center gap-2">
+                  <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  Requesting...
+                </span>
+              ) : usdcCooldown.isInCooldown ? (
+                <span className="text-xs">{formatCooldownTime(usdcCooldown.remainingSeconds)}</span>
+              ) : (
+                `Get ${FAUCET_AMOUNTS.USDC} USDC`
+              )}
             </button>
           </div>
+          {faucetStatus.error && (
+            <p className="mt-2 text-xs text-red-500">{faucetStatus.error}</p>
+          )}
         </div>
       )}
     </div>

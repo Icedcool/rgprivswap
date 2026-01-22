@@ -1010,6 +1010,18 @@ export const PrivateSwapCoordinatorABI = [
 ] as const;
 
 export const MockTokenABI = [
+  // Errors
+  {
+    inputs: [{ internalType: "uint256", name: "remainingTime", type: "uint256" }],
+    name: "FaucetCooldown",
+    type: "error",
+  },
+  {
+    inputs: [],
+    name: "FaucetAmountTooHigh",
+    type: "error",
+  },
+  // Functions
   {
     inputs: [
       {
@@ -1021,6 +1033,27 @@ export const MockTokenABI = [
     name: "faucet",
     outputs: [],
     stateMutability: "nonpayable",
+    type: "function",
+  },
+  {
+    inputs: [{ internalType: "address", name: "", type: "address" }],
+    name: "lastFaucetRequest",
+    outputs: [{ internalType: "uint256", name: "", type: "uint256" }],
+    stateMutability: "view",
+    type: "function",
+  },
+  {
+    inputs: [],
+    name: "FAUCET_COOLDOWN",
+    outputs: [{ internalType: "uint256", name: "", type: "uint256" }],
+    stateMutability: "view",
+    type: "function",
+  },
+  {
+    inputs: [],
+    name: "FAUCET_AMOUNT",
+    outputs: [{ internalType: "uint256", name: "", type: "uint256" }],
+    stateMutability: "view",
     type: "function",
   },
   {

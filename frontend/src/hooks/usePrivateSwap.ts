@@ -253,3 +253,52 @@ export function useTokenBalance(
 
   return { balance: balance ?? BigInt(0), refetch };
 }
+
+export function useFaucetCooldown(
+  tokenAddress: Address | undefined,
+  userAddress: Address | undefined
+) {
+  const { data: lastRequest, refetch } = useReadContract({
+    address: tokenAddress,
+    abi: MockTokenABI,
+    functionName: "lastFaucetRequest",
+    args: userAddress ? [userAddress] : undefined,
+    query: {
+      enabled: !!tokenAddress && !!userAddress,
+    },
+  });
+
+  const { data: cooldownPeriod } = useReadContract({
+    address: tokenAddress,
+    abi: MockTokenABI,
+    functionName: "FAUCET_COOLDOWN",
+    query: {
+      enabled: !!tokenAddress,
+    },
+  });
+
+  const lastRequestTime = lastRequest ? Number(lastRequest) : 0;
+  const cooldown = cooldownPeriod ? Number(cooldownPeriod) : 3600; // Default 1 hour
+  const now = Math.floor(Date.now() / 1000);
+  const nextAvailable = lastRequestTime + cooldown;
+  const isInCooldown = lastRequestTime > 0 && now < nextAvailable;
+  const remainingSeconds = isInCooldown ? nextAvailable - now : 0;
+
+  return {
+    isInCooldown,
+    remainingSeconds,
+    nextAvailable,
+    refetch,
+  };
+}
+
+export function formatCooldownTime(seconds: number): string {
+  if (seconds <= 0) return "0s";
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+  if (minutes === 0) return `${remainingSeconds}s`;
+  if (minutes < 60) return `${minutes}m ${remainingSeconds}s`;
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  return `${hours}h ${remainingMinutes}m`;
+}
