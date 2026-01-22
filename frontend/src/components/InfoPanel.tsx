@@ -156,7 +156,7 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
   return (
     <div className="card max-w-lg w-full mx-auto overflow-visible">
       {/* Tabs */}
-      <div className="flex border-b border-border mb-4">
+      <div className="flex justify-center border-b border-border mb-4">
         {tabs.map((tab) => (
           <button
             key={tab.id}
