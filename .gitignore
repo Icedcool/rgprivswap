@@ -2,10 +2,12 @@
 # PrivateSwap Monorepo
 # ===================================
 
-# Environment files
+# Environment files (NEVER commit these - contain secrets)
 .env
 .env.local
 .env*.local
+contracts/.env
+frontend/.env
 
 # OS files
 .DS_Store

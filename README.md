@@ -158,13 +158,24 @@ The pool of active deposits that could potentially be the source of any withdraw
 
 ## Sepolia Addresses
 
+### Deployed Contracts
+
 | Contract | Address |
 |----------|---------|
-| Uniswap SwapRouter02 | `0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E` |
-| Uniswap Universal Router | `0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD` |
-| WETH (Sepolia) | `0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14` |
+| MockWETH | `0xc575150185EbeC28FEa92c1B11aB98Ae8be2aAF8` |
+| MockUSDC | `0xf96d309a84214BcE3646533B8a022240F02b9C9D` |
+| MockPrivacyPool | `0x927279e7d10d7D578FeFA215e6B510f5bd1F9813` |
+| PrivateSwapCoordinator | `0x36124694dd9EcaE7C6067a7a1E3f93EbA718eab5` |
 
-Update `frontend/src/lib/constants.ts` with your deployed contract addresses after deployment.
+### Uniswap (Sepolia)
+
+| Contract | Address |
+|----------|---------|
+| SwapRouter02 | `0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E` |
+| V3 Factory | `0x0227628f3F023bb0B980b67D528571c95c6DaC1c` |
+| NonfungiblePositionManager | `0x1238536071E1c677A632429e3655c799b22cDA52` |
+
+These addresses are configured in `frontend/src/lib/constants.ts`.
 
 ## Learn More
 
