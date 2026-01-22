@@ -45,7 +45,7 @@ export default function Home() {
 
           <div className="flex items-center gap-4">
             <a
-              href="https://github.com"
+              href="https://github.com/Icedcool/rgprivswap"
               target="_blank"
               rel="noopener noreferrer"
               className="text-muted hover:text-text-primary transition-colors"
