@@ -1,0 +1,41 @@
+# ===================================
+# PrivateSwap Monorepo
+# ===================================
+
+# Environment files
+.env
+.env.local
+.env*.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ===================================
+# Frontend (Next.js)
+# ===================================
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.vercel
+
+# ===================================
+# Contracts (Foundry)
+# ===================================
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+
+# Keep broadcast logs for reference but ignore sensitive data
+!contracts/broadcast/**/run-latest.json
+
+# ===================================
+# Claude Code
+# ===================================
+.claude/

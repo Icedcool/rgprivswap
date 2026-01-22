@@ -1,0 +1,29 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+
+  // Optimize for Vercel deployment
+  images: {
+    unoptimized: false,
+  },
+
+  // Handle Web3 library compatibility
+  webpack: (config, { isServer }) => {
+    config.resolve.fallback = { fs: false, net: false, tls: false };
+
+    // Only apply externals on server-side to avoid chunk loading issues
+    if (isServer) {
+      config.externals.push("pino-pretty", "lokijs", "encoding");
+    }
+
+    return config;
+  },
+
+  // Ensure environment variables are available
+  env: {
+    NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID: process.env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID,
+    NEXT_PUBLIC_SEPOLIA_RPC_URL: process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL,
+  },
+};
+
+module.exports = nextConfig;

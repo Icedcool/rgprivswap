@@ -1,0 +1,447 @@
+"use client";
+
+import { useState, useCallback } from "react";
+import { useAccount, useWriteContract } from "wagmi";
+import { formatUnits, parseUnits, type Address } from "viem";
+import { TOKENS, CONTRACT_ADDRESSES, FAUCET_AMOUNTS } from "@/lib/constants";
+import { useQuote, useSlippage } from "@/hooks/useQuote";
+import { usePrivateSwap, useTokenBalance } from "@/hooks/usePrivateSwap";
+import { MockTokenABI } from "@/lib/contracts";
+
+type TokenKey = "WETH" | "USDC";
+
+interface TokenInputProps {
+  label: string;
+  token: TokenKey;
+  amount: string;
+  onAmountChange?: (value: string) => void;
+  onTokenChange?: (token: TokenKey) => void;
+  balance: string;
+  disabled?: boolean;
+  showMax?: boolean;
+  onMax?: () => void;
+}
+
+function TokenInput({
+  label,
+  token,
+  amount,
+  onAmountChange,
+  onTokenChange,
+  balance,
+  disabled,
+  showMax,
+  onMax,
+}: TokenInputProps) {
+  const tokenInfo = TOKENS[token];
+  const otherToken = token === "WETH" ? "USDC" : "WETH";
+
+  return (
+    <div className="bg-background border border-border rounded-xl p-4">
+      <div className="flex justify-between items-center mb-2">
+        <span className="text-sm text-muted">{label}</span>
+        <span className="text-sm text-muted">
+          Balance: {balance} {tokenInfo.symbol}
+          {showMax && parseFloat(balance) > 0 && (
+            <button
+              onClick={onMax}
+              className="ml-2 text-accent hover:text-accent-hover text-xs"
+            >
+              MAX
+            </button>
+          )}
+        </span>
+      </div>
+      <div className="flex items-center gap-3">
+        <input
+          type="number"
+          value={amount}
+          onChange={(e) => onAmountChange?.(e.target.value)}
+          placeholder="0.0"
+          disabled={disabled}
+          className="flex-1 bg-transparent text-2xl font-semibold text-text-primary outline-none disabled:text-muted"
+        />
+        {onTokenChange ? (
+          <button
+            onClick={() => onTokenChange(otherToken)}
+            className="token-badge hover:bg-card-hover transition-colors"
+          >
+            <span className="font-semibold">{tokenInfo.symbol}</span>
+          </button>
+        ) : (
+          <div className="token-badge">
+            <span className="font-semibold">{tokenInfo.symbol}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function SwapCard() {
+  const { address, isConnected } = useAccount();
+  const [tokenIn, setTokenIn] = useState<TokenKey>("WETH");
+  const [tokenOut, setTokenOut] = useState<TokenKey>("USDC");
+  const [amountIn, setAmountIn] = useState("");
+  const { slippage, setSlippage } = useSlippage();
+  const [showSettings, setShowSettings] = useState(false);
+
+  const tokenInInfo = TOKENS[tokenIn];
+  const tokenOutInfo = TOKENS[tokenOut];
+
+  const { balance: balanceIn, refetch: refetchBalanceIn } = useTokenBalance(
+    tokenInInfo.address as Address,
+    address
+  );
+  const { balance: balanceOut, refetch: refetchBalanceOut } = useTokenBalance(
+    tokenOutInfo.address as Address,
+    address
+  );
+
+  const { quote, isLoading: isQuoteLoading } = useQuote(
+    tokenIn,
+    tokenOut,
+    amountIn,
+    tokenInInfo.decimals,
+    tokenOutInfo.decimals,
+    slippage
+  );
+
+  const { state: swapState, executeDemoSwap, resetState } = usePrivateSwap();
+  const { writeContractAsync } = useWriteContract();
+
+  const formattedBalanceIn = formatUnits(balanceIn, tokenInInfo.decimals);
+  const formattedBalanceOut = formatUnits(balanceOut, tokenOutInfo.decimals);
+
+  const handleSwapTokens = useCallback(() => {
+    setTokenIn(tokenOut);
+    setTokenOut(tokenIn);
+    setAmountIn("");
+  }, [tokenIn, tokenOut]);
+
+  const handleTokenInChange = useCallback(
+    (token: TokenKey) => {
+      if (token === tokenOut) {
+        handleSwapTokens();
+      } else {
+        setTokenIn(token);
+      }
+    },
+    [tokenOut, handleSwapTokens]
+  );
+
+  const handleMax = useCallback(() => {
+    const formatted = formatUnits(balanceIn, tokenInInfo.decimals);
+    // Leave a small buffer for gas if WETH
+    const maxAmount =
+      tokenIn === "WETH"
+        ? Math.max(0, parseFloat(formatted) - 0.01).toString()
+        : formatted;
+    setAmountIn(maxAmount);
+  }, [balanceIn, tokenInInfo.decimals, tokenIn]);
+
+  const handleFaucet = useCallback(
+    async (token: TokenKey) => {
+      const tokenInfo = TOKENS[token];
+      const amount =
+        token === "WETH"
+          ? parseUnits(FAUCET_AMOUNTS.WETH, 18)
+          : parseUnits(FAUCET_AMOUNTS.USDC, 6);
+
+      try {
+        await writeContractAsync({
+          address: tokenInfo.address as Address,
+          abi: MockTokenABI,
+          functionName: "faucet",
+          args: [amount],
+        });
+        // Refetch balances after faucet
+        setTimeout(() => {
+          refetchBalanceIn();
+          refetchBalanceOut();
+        }, 2000);
+      } catch (error) {
+        console.error("Faucet failed:", error);
+      }
+    },
+    [writeContractAsync, refetchBalanceIn, refetchBalanceOut]
+  );
+
+  const handleSwap = useCallback(async () => {
+    if (!quote || !amountIn) return;
+
+    await executeDemoSwap(
+      tokenInInfo.address as Address,
+      tokenOutInfo.address as Address,
+      amountIn,
+      quote.amountOutMin,
+      tokenInInfo.decimals,
+      tokenOutInfo.decimals
+    );
+
+    // Refetch balances after swap
+    setTimeout(() => {
+      refetchBalanceIn();
+      refetchBalanceOut();
+    }, 2000);
+  }, [
+    quote,
+    amountIn,
+    executeDemoSwap,
+    tokenInInfo,
+    tokenOutInfo,
+    refetchBalanceIn,
+    refetchBalanceOut,
+  ]);
+
+  const isSwapping = swapState.step !== "idle" && swapState.step !== "complete" && swapState.step !== "error";
+  const canSwap =
+    isConnected &&
+    amountIn &&
+    parseFloat(amountIn) > 0 &&
+    quote &&
+    balanceIn >= parseUnits(amountIn, tokenInInfo.decimals);
+
+  return (
+    <div className="card max-w-md w-full mx-auto">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-semibold">Private Swap</h2>
+        <div className="flex items-center gap-2">
+          <span className="privacy-badge">
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+              />
+            </svg>
+            Privacy Enabled
+          </span>
+          <button
+            onClick={() => setShowSettings(!showSettings)}
+            className="p-2 hover:bg-card-hover rounded-lg transition-colors"
+          >
+            <svg
+              className="w-5 h-5 text-muted"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+              />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {/* Settings Panel */}
+      {showSettings && (
+        <div className="mb-4 p-4 bg-background border border-border rounded-xl">
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-muted">Slippage Tolerance</span>
+            <div className="flex items-center gap-2">
+              {[0.1, 0.5, 1.0].map((value) => (
+                <button
+                  key={value}
+                  onClick={() => setSlippage(value)}
+                  className={`px-3 py-1 rounded-lg text-sm transition-colors ${
+                    slippage === value
+                      ? "bg-accent text-white"
+                      : "bg-card hover:bg-card-hover text-muted"
+                  }`}
+                >
+                  {value}%
+                </button>
+              ))}
+              <input
+                type="number"
+                value={slippage}
+                onChange={(e) => setSlippage(parseFloat(e.target.value) || 0)}
+                className="w-16 px-2 py-1 bg-card border border-border rounded-lg text-sm text-center"
+              />
+              <span className="text-muted text-sm">%</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Token Inputs */}
+      <div className="space-y-2">
+        <TokenInput
+          label="You pay"
+          token={tokenIn}
+          amount={amountIn}
+          onAmountChange={setAmountIn}
+          onTokenChange={handleTokenInChange}
+          balance={formattedBalanceIn}
+          showMax
+          onMax={handleMax}
+        />
+
+        {/* Swap button */}
+        <div className="flex justify-center -my-2 relative z-10">
+          <button
+            onClick={handleSwapTokens}
+            className="p-2 bg-card border border-border rounded-xl hover:bg-card-hover transition-colors"
+          >
+            <svg
+              className="w-5 h-5 text-muted"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <TokenInput
+          label="You receive"
+          token={tokenOut}
+          amount={quote?.amountOut || ""}
+          balance={formattedBalanceOut}
+          disabled
+        />
+      </div>
+
+      {/* Quote details */}
+      {quote && (
+        <div className="mt-4 p-3 bg-background border border-border rounded-xl space-y-2 text-sm">
+          <div className="flex justify-between text-muted">
+            <span>Exchange Rate</span>
+            <span>{quote.exchangeRate}</span>
+          </div>
+          <div className="flex justify-between text-muted">
+            <span>Price Impact</span>
+            <span
+              className={
+                quote.priceImpact > 3 ? "text-red-500" : "text-green-500"
+              }
+            >
+              {quote.priceImpact.toFixed(2)}%
+            </span>
+          </div>
+          <div className="flex justify-between text-muted">
+            <span>Minimum Received</span>
+            <span>
+              {quote.amountOutMin} {tokenOutInfo.symbol}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Swap State */}
+      {swapState.step !== "idle" && (
+        <div className="mt-4 p-3 bg-background border border-border rounded-xl">
+          <div className="flex items-center gap-2">
+            {isSwapping && (
+              <svg
+                className="animate-spin h-4 w-4 text-accent"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                />
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                />
+              </svg>
+            )}
+            <span
+              className={`text-sm ${
+                swapState.step === "error"
+                  ? "text-red-500"
+                  : swapState.step === "complete"
+                  ? "text-green-500"
+                  : "text-muted"
+              }`}
+            >
+              {swapState.step === "approving" && "Approving tokens..."}
+              {swapState.step === "shielding" && "Shielding tokens..."}
+              {swapState.step === "swapping" && "Executing private swap..."}
+              {swapState.step === "unshielding" && "Unshielding tokens..."}
+              {swapState.step === "complete" && "Swap completed!"}
+              {swapState.step === "error" && swapState.error}
+            </span>
+          </div>
+          {swapState.step === "complete" && (
+            <button
+              onClick={resetState}
+              className="mt-2 text-sm text-accent hover:text-accent-hover"
+            >
+              New Swap
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Swap Button */}
+      <button
+        onClick={handleSwap}
+        disabled={!canSwap || isSwapping}
+        className="w-full mt-4 btn-privacy"
+      >
+        {!isConnected
+          ? "Connect Wallet"
+          : !amountIn
+          ? "Enter an amount"
+          : balanceIn < parseUnits(amountIn || "0", tokenInInfo.decimals)
+          ? "Insufficient balance"
+          : isSwapping
+          ? "Swapping..."
+          : "Swap Privately"}
+      </button>
+
+      {/* Faucet */}
+      {isConnected && (
+        <div className="mt-4 pt-4 border-t border-border">
+          <p className="text-sm text-muted mb-2">Need test tokens?</p>
+          <div className="flex gap-2">
+            <button
+              onClick={() => handleFaucet("WETH")}
+              className="flex-1 px-3 py-2 bg-card hover:bg-card-hover border border-border rounded-xl text-sm transition-colors"
+            >
+              Get {FAUCET_AMOUNTS.WETH} WETH
+            </button>
+            <button
+              onClick={() => handleFaucet("USDC")}
+              className="flex-1 px-3 py-2 bg-card hover:bg-card-hover border border-border rounded-xl text-sm transition-colors"
+            >
+              Get {FAUCET_AMOUNTS.USDC} USDC
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,254 @@
+"use client";
+
+import { type SwapStep } from "@/hooks/usePrivateSwap";
+import { type Hex } from "viem";
+import { formatCommitment } from "@/lib/privacy";
+
+interface StepVisualizerProps {
+  currentStep: SwapStep;
+  tokenIn?: string;
+  tokenOut?: string;
+  amountIn?: string;
+  amountOut?: string;
+  commitment?: Hex;
+  nullifier?: Hex;
+  txHash?: Hex;
+}
+
+interface Step {
+  id: number;
+  name: string;
+  description: string;
+  icon: JSX.Element;
+}
+
+const STEPS: Step[] = [
+  {
+    id: 1,
+    name: "Generate Commitment",
+    description: "Creating cryptographic commitment",
+    icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+      </svg>
+    ),
+  },
+  {
+    id: 2,
+    name: "Shield Tokens",
+    description: "Depositing into privacy pool",
+    icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+      </svg>
+    ),
+  },
+  {
+    id: 3,
+    name: "Execute Swap",
+    description: "Swapping through Uniswap",
+    icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+      </svg>
+    ),
+  },
+  {
+    id: 4,
+    name: "Unshield Result",
+    description: "Withdrawing to your wallet",
+    icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+      </svg>
+    ),
+  },
+];
+
+export function StepVisualizer({
+  currentStep,
+  tokenIn = "WETH",
+  tokenOut = "USDC",
+  amountIn,
+  amountOut,
+  commitment,
+  nullifier,
+  txHash,
+}: StepVisualizerProps) {
+  const getStepNumber = (step: SwapStep): number => {
+    const map: Record<SwapStep, number> = {
+      idle: 0,
+      approving: 1,
+      shielding: 2,
+      swapping: 3,
+      unshielding: 4,
+      complete: 5,
+      error: -1,
+    };
+    return map[step];
+  };
+
+  const currentStepNum = getStepNumber(currentStep);
+
+  const getStepStatus = (stepId: number): "pending" | "active" | "completed" => {
+    if (currentStep === "error") return stepId <= 1 ? "completed" : "pending";
+    if (stepId < currentStepNum) return "completed";
+    if (stepId === currentStepNum) return "active";
+    return "pending";
+  };
+
+  if (currentStep === "idle") return null;
+
+  return (
+    <div className="card max-w-md w-full mx-auto mt-4">
+      <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+        <span className="privacy-badge">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </span>
+        Private Swap Progress
+      </h3>
+
+      <div className="relative">
+        {/* Progress Line */}
+        <div className="absolute left-4 top-4 bottom-4 w-0.5 bg-border" />
+        <div
+          className="absolute left-4 top-4 w-0.5 bg-privacy transition-all duration-500"
+          style={{
+            height: `${Math.max(0, (currentStepNum - 1) * 25)}%`,
+          }}
+        />
+
+        {/* Steps */}
+        <div className="space-y-4">
+          {STEPS.map((step) => {
+            const status = getStepStatus(step.id);
+            return (
+              <div key={step.id} className="relative flex items-start gap-4 pl-2">
+                {/* Step Indicator */}
+                <div
+                  className={`relative z-10 flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${
+                    status === "completed"
+                      ? "bg-privacy text-white"
+                      : status === "active"
+                      ? "bg-accent text-white animate-pulse"
+                      : "bg-card border border-border text-muted"
+                  }`}
+                >
+                  {status === "completed" ? (
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                    </svg>
+                  ) : (
+                    <span className="text-xs">{step.id}</span>
+                  )}
+                </div>
+
+                {/* Step Content */}
+                <div className="flex-1 pb-4">
+                  <div className="flex items-center gap-2">
+                    <span className={status === "active" ? "text-accent" : "text-muted"}>
+                      {step.icon}
+                    </span>
+                    <h4
+                      className={`font-medium ${
+                        status === "active"
+                          ? "text-accent"
+                          : status === "completed"
+                          ? "text-privacy"
+                          : "text-muted"
+                      }`}
+                    >
+                      {step.name}
+                    </h4>
+                    {status === "active" && (
+                      <span className="ml-auto text-xs text-muted animate-pulse">
+                        In progress...
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm text-muted mt-1">{step.description}</p>
+
+                  {/* Step-specific details */}
+                  {step.id === 1 && commitment && status !== "pending" && (
+                    <div className="mt-2 p-2 bg-background border border-border rounded text-xs font-mono">
+                      <span className="text-muted">commitment: </span>
+                      <span className="text-accent">{formatCommitment(commitment)}</span>
+                    </div>
+                  )}
+                  {step.id === 2 && amountIn && status !== "pending" && (
+                    <div className="mt-2 text-xs text-muted">
+                      {amountIn} {tokenIn} → PrivacyPool
+                    </div>
+                  )}
+                  {step.id === 3 && status !== "pending" && (
+                    <div className="mt-2 text-xs text-muted">
+                      PrivacyPool → Uniswap → PrivacyPool
+                    </div>
+                  )}
+                  {step.id === 4 && status !== "pending" && (
+                    <div className="mt-2 text-xs text-muted">
+                      {amountOut || "?"} {tokenOut} → Your Wallet
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Transaction Hash */}
+      {txHash && (
+        <div className="mt-4 pt-4 border-t border-border">
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-muted">Transaction:</span>
+            <a
+              href={`https://sepolia.etherscan.io/tx/${txHash}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent hover:text-accent-hover font-mono text-xs flex items-center gap-1"
+            >
+              {txHash.slice(0, 10)}...{txHash.slice(-8)}
+              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      )}
+
+      {/* Completion Message */}
+      {currentStep === "complete" && (
+        <div className="mt-4 p-3 bg-privacy/10 border border-privacy/30 rounded-lg">
+          <div className="flex items-center gap-2 text-privacy">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span className="font-medium">Private Swap Complete!</span>
+          </div>
+          <p className="text-sm text-muted mt-1">
+            Your swap was executed through the privacy pool, breaking the on-chain link
+            between your input and output.
+          </p>
+        </div>
+      )}
+
+      {/* Error Message */}
+      {currentStep === "error" && (
+        <div className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+          <div className="flex items-center gap-2 text-red-500">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span className="font-medium">Swap Failed</span>
+          </div>
+          <p className="text-sm text-muted mt-1">
+            Something went wrong during the swap. Please try again.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
