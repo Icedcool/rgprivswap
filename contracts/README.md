@@ -33,7 +33,7 @@ Fallback swap router for testing when Uniswap pool has no liquidity:
 | MockWETH | `0xc575150185EbeC28FEa92c1B11aB98Ae8be2aAF8` |
 | MockUSDC | `0xf96d309a84214BcE3646533B8a022240F02b9C9D` |
 | MockPrivacyPool | `0x927279e7d10d7D578FeFA215e6B510f5bd1F9813` |
-| PrivateSwapCoordinator | `0x3e437f2092b9f013307bef393510396b1731d5d2` |
+| PrivateSwapCoordinator | `0x36124694dd9EcaE7C6067a7a1E3f93EbA718eab5` |
 
 ## Setup
 

@@ -36,8 +36,8 @@ contract PrivateSwapCoordinator is ReentrancyGuard {
     ISwapRouter02 public immutable swapRouter;
     address public owner;
 
-    /// @notice Default Uniswap pool fee (0.3%)
-    uint24 public constant DEFAULT_FEE = 3000;
+    /// @notice Default Uniswap pool fee (1% - using this since 0.3% pool has wrong price)
+    uint24 public constant DEFAULT_FEE = 10000;
 
     /// @notice Track pending swaps for the 3-transaction flow
     mapping(bytes32 => PendingSwap) public pendingSwaps;

@@ -8,6 +8,8 @@ import {
   useReadContract,
 } from "wagmi";
 import { parseUnits, type Address, type Hex, keccak256, encodePacked } from "viem";
+import { waitForTransactionReceipt } from "@wagmi/core";
+import { config } from "@/app/providers";
 import {
   PrivateSwapCoordinatorABI,
   MockTokenABI,
@@ -74,11 +76,18 @@ export function usePrivateSwap() {
           abi: MockTokenABI,
           functionName: "approve",
           args: [CONTRACT_ADDRESSES.PRIVATE_SWAP_COORDINATOR, amountInParsed],
+          gas: BigInt(100000),
         });
 
-        // Wait for approval
-        // Note: In production, you'd use useWaitForTransactionReceipt
-        await new Promise((resolve) => setTimeout(resolve, 2000));
+        // Wait for approval confirmation
+        const approveReceipt = await waitForTransactionReceipt(config, {
+          hash: approveTx,
+          confirmations: 1,
+        });
+
+        if (approveReceipt.status !== "success") {
+          throw new Error("Approval transaction failed");
+        }
 
         // Step 2: Execute demo swap (combines shield + swap + unshield)
         setState({ step: "swapping", txHash: approveTx });
@@ -88,7 +97,18 @@ export function usePrivateSwap() {
           abi: PrivateSwapCoordinatorABI,
           functionName: "demoPrivateSwap",
           args: [tokenIn, tokenOut, amountInParsed, minAmountOutParsed, userSecret],
+          gas: BigInt(1500000), // Higher gas limit for complex swap operation
         });
+
+        // Wait for swap confirmation
+        const swapReceipt = await waitForTransactionReceipt(config, {
+          hash: swapTx,
+          confirmations: 1,
+        });
+
+        if (swapReceipt.status !== "success") {
+          throw new Error("Swap transaction failed on-chain. This may be due to slippage - try increasing slippage tolerance.");
+        }
 
         setState({
           step: "complete",
@@ -100,11 +120,28 @@ export function usePrivateSwap() {
             nullifierOut: keccak256(encodePacked(["bytes32", "string"], [userSecret, "nullifier_out"])),
           },
         });
-      } catch (error) {
+      } catch (error: unknown) {
         console.error("Swap failed:", error);
+
+        // Parse error for user-friendly message
+        let errorMessage = "Swap failed";
+        const errorStr = error instanceof Error ? error.message : String(error);
+
+        if (errorStr.includes("Too little received") || errorStr.includes("insufficient output")) {
+          errorMessage = "Swap failed: Price moved too much. Try increasing slippage tolerance in settings.";
+        } else if (errorStr.includes("rejected") || errorStr.includes("denied")) {
+          errorMessage = "Transaction rejected by user";
+        } else if (errorStr.includes("insufficient funds") || errorStr.includes("insufficient balance")) {
+          errorMessage = "Insufficient balance for this swap";
+        } else if (errorStr.includes("allowance")) {
+          errorMessage = "Token approval failed. Please try again.";
+        } else if (error instanceof Error && error.message.length < 100) {
+          errorMessage = error.message;
+        }
+
         setState({
           step: "error",
-          error: error instanceof Error ? error.message : "Unknown error",
+          error: errorMessage,
         });
       }
     },
@@ -145,6 +182,7 @@ export function usePrivateSwap() {
           abi: MockTokenABI,
           functionName: "approve",
           args: [CONTRACT_ADDRESSES.PRIVATE_SWAP_COORDINATOR, amountInParsed],
+          gas: BigInt(100000),
         });
 
         await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -157,6 +195,7 @@ export function usePrivateSwap() {
           abi: PrivateSwapCoordinatorABI,
           functionName: "shieldForSwap",
           args: [tokenIn, amountInParsed, secrets.secretIn, secrets.nullifierIn],
+          gas: BigInt(500000),
         });
 
         // In a real app, you'd decode the swapId from the event
@@ -184,6 +223,7 @@ export function usePrivateSwap() {
             secrets.secretOut,
             secrets.nullifierOut,
           ],
+          gas: BigInt(1000000),
         });
 
         await new Promise((resolve) => setTimeout(resolve, 2000));

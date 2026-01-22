@@ -14,7 +14,7 @@ export const CONTRACT_ADDRESSES = {
   MOCK_WETH: "0xc575150185ebec28fea92c1b11ab98ae8be2aaf8" as const,
   MOCK_USDC: "0xf96d309a84214bce3646533b8a022240f02b9c9d" as const,
   MOCK_PRIVACY_POOL: "0x927279e7d10d7d578fefa215e6b510f5bd1f9813" as const,
-  PRIVATE_SWAP_COORDINATOR: "0x3e437f2092b9f013307bef393510396b1731d5d2" as const,
+  PRIVATE_SWAP_COORDINATOR: "0xab0664f1c73bfaf388deac7fb4886fa11fca44df" as const,
 };
 
 export const TOKENS = {
@@ -34,7 +34,7 @@ export const TOKENS = {
   },
 } as const;
 
-export const DEFAULT_SLIPPAGE = 0.5; // 0.5%
+export const DEFAULT_SLIPPAGE = 15; // 15% - higher default for small liquidity pools
 export const MAX_SLIPPAGE = 50; // 50%
 
 export const FAUCET_AMOUNTS = {

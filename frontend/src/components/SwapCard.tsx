@@ -413,11 +413,11 @@ export function SwapCard() {
 
       {/* Swap State */}
       {swapState.step !== "idle" && (
-        <div className="mt-4 p-3 bg-background border border-border rounded-xl">
-          <div className="flex items-center gap-2">
+        <div className="mt-4 p-3 bg-background border border-border rounded-xl overflow-hidden">
+          <div className="flex items-start gap-2">
             {isSwapping && (
               <svg
-                className="animate-spin h-4 w-4 text-accent"
+                className="animate-spin h-4 w-4 text-accent flex-shrink-0 mt-0.5"
                 fill="none"
                 viewBox="0 0 24 24"
               >
@@ -437,7 +437,7 @@ export function SwapCard() {
               </svg>
             )}
             <span
-              className={`text-sm ${
+              className={`text-sm break-words ${
                 swapState.step === "error"
                   ? "text-red-500"
                   : swapState.step === "complete"
@@ -453,6 +453,14 @@ export function SwapCard() {
               {swapState.step === "error" && swapState.error}
             </span>
           </div>
+          {swapState.step === "error" && (
+            <button
+              onClick={resetState}
+              className="mt-2 text-sm text-accent hover:text-accent-hover"
+            >
+              Try Again
+            </button>
+          )}
           {swapState.step === "complete" && (
             <button
               onClick={resetState}

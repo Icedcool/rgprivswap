@@ -54,12 +54,14 @@ export function useQuote(
       const amountInFloat = parseFloat(amountIn);
       const amountOutFloat = amountInFloat * rate;
 
-      // Add some simulated price impact for larger trades
+      // Simulated price impact (small for display purposes)
       const priceImpact = Math.min(amountInFloat * 0.01, 5); // Max 5% impact
       const adjustedAmountOut = amountOutFloat * (1 - priceImpact / 100);
 
       // Calculate min amount out with slippage
-      const amountOutMin = adjustedAmountOut * (1 - slippage / 100);
+      // Add extra 1% buffer for Uniswap pool rate differences
+      const totalSlippage = slippage + 1;
+      const amountOutMin = adjustedAmountOut * (1 - totalSlippage / 100);
 
       setQuote({
         amountIn,
