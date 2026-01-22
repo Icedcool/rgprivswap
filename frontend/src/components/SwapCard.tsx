@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useAccount, useWriteContract } from "wagmi";
 import { formatUnits, parseUnits, type Address } from "viem";
 import { TOKENS, CONTRACT_ADDRESSES, FAUCET_AMOUNTS } from "@/lib/constants";
@@ -80,11 +80,17 @@ function TokenInput({
 
 export function SwapCard() {
   const { address, isConnected } = useAccount();
+  const [mounted, setMounted] = useState(false);
   const [tokenIn, setTokenIn] = useState<TokenKey>("WETH");
   const [tokenOut, setTokenOut] = useState<TokenKey>("USDC");
   const [amountIn, setAmountIn] = useState("");
   const { slippage, setSlippage } = useSlippage();
   const [showSettings, setShowSettings] = useState(false);
+
+  // Handle hydration mismatch - only check connection after mount
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const tokenInInfo = TOKENS[tokenIn];
   const tokenOutInfo = TOKENS[tokenOut];
@@ -196,8 +202,9 @@ export function SwapCard() {
   ]);
 
   const isSwapping = swapState.step !== "idle" && swapState.step !== "complete" && swapState.step !== "error";
+  const walletReady = mounted && isConnected;
   const canSwap =
-    isConnected &&
+    walletReady &&
     amountIn &&
     parseFloat(amountIn) > 0 &&
     quote &&
@@ -412,7 +419,7 @@ export function SwapCard() {
         disabled={!canSwap || isSwapping}
         className="w-full mt-4 btn-privacy"
       >
-        {!isConnected
+        {!walletReady
           ? "Connect Wallet"
           : !amountIn
           ? "Enter an amount"
@@ -424,7 +431,7 @@ export function SwapCard() {
       </button>
 
       {/* Faucet */}
-      {isConnected && (
+      {walletReady && (
         <div className="mt-4 pt-4 border-t border-border">
           <p className="text-sm text-muted mb-2">Need test tokens?</p>
           <div className="flex gap-2">
