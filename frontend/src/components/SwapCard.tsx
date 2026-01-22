@@ -52,24 +52,24 @@ function TokenInput({
           )}
         </span>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 flex-nowrap">
         <input
           type="number"
           value={amount}
           onChange={(e) => onAmountChange?.(e.target.value)}
           placeholder="0.0"
           disabled={disabled}
-          className="flex-1 bg-transparent text-2xl font-semibold text-text-primary outline-none disabled:text-muted"
+          className="flex-1 min-w-0 bg-transparent text-2xl font-semibold text-text-primary outline-none disabled:text-muted"
         />
         {onTokenChange ? (
           <button
             onClick={() => onTokenChange(otherToken)}
-            className="token-badge hover:bg-card-hover transition-colors"
+            className="token-badge hover:bg-card-hover transition-colors flex-shrink-0"
           >
             <span className="font-semibold">{tokenInfo.symbol}</span>
           </button>
         ) : (
-          <div className="token-badge">
+          <div className="token-badge flex-shrink-0">
             <span className="font-semibold">{tokenInfo.symbol}</span>
           </div>
         )}
