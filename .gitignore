@@ -33,6 +33,7 @@ frontend/.vercel
 contracts/out/
 contracts/cache/
 contracts/broadcast/
+contracts/lib/
 
 # Keep broadcast logs for reference but ignore sensitive data
 !contracts/broadcast/**/run-latest.json
