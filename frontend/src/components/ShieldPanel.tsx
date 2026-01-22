@@ -128,7 +128,7 @@ export function ShieldPanel({ isOpen, onToggle, onDepositChange }: ShieldPanelPr
 
       {isOpen && (
         <div className="mt-4 pt-4 border-t border-border">
-          {!isConnected ? (
+          {!isConnected && !address ? (
             <div className="text-center py-8 text-muted">
               Connect your wallet to shield tokens
             </div>

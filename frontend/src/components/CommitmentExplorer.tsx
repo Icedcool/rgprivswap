@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { formatUnits, type Address } from "viem";
 import { usePrivacyPool, useDeposits, type Deposit } from "@/hooks/usePrivacyPool";
 import { formatCommitment, getPrivacyScoreColor, getPrivacyScoreDescription } from "@/lib/privacy";
@@ -44,12 +44,26 @@ function timeAgo(timestamp: bigint): string {
 interface CommitmentExplorerProps {
   isOpen: boolean;
   onToggle: () => void;
+  refreshTrigger?: number;
 }
 
-export function CommitmentExplorer({ isOpen, onToggle }: CommitmentExplorerProps) {
-  const { depositsCount, anonymityInfo, refetch } = usePrivacyPool();
-  const { deposits, isLoading } = useDeposits(0, 20);
+export function CommitmentExplorer({ isOpen, onToggle, refreshTrigger }: CommitmentExplorerProps) {
+  const { depositsCount, anonymityInfo, refetch: refetchPool } = usePrivacyPool();
+  const { deposits, isLoading, refetch: refetchDeposits } = useDeposits(0, 50);
   const [selectedDeposit, setSelectedDeposit] = useState<Deposit | null>(null);
+
+  const refetch = () => {
+    refetchPool();
+    refetchDeposits();
+  };
+
+  // Refetch when triggered externally
+  useEffect(() => {
+    if (refreshTrigger && refreshTrigger > 0) {
+      refetchPool();
+      refetchDeposits();
+    }
+  }, [refreshTrigger, refetchPool, refetchDeposits]);
 
   const activeDeposits = deposits.filter((d) => !d.spent);
   const spentDeposits = deposits.filter((d) => d.spent);

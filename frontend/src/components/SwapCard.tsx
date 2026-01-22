@@ -253,7 +253,8 @@ export function SwapCard() {
   ]);
 
   const isSwapping = swapState.step !== "idle" && swapState.step !== "complete" && swapState.step !== "error";
-  const walletReady = mounted && isConnected;
+  // Check both isConnected and address - address may be restored from storage before isConnected becomes true
+  const walletReady = mounted && (isConnected || !!address);
   const canSwap =
     walletReady &&
     amountIn &&
