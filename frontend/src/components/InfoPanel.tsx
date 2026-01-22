@@ -154,14 +154,15 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
   ];
 
   return (
-    <div className="card max-w-md w-full mx-auto">
+    <div className="card max-w-lg w-full mx-auto overflow-visible">
       {/* Tabs */}
-      <div className="flex border-b border-border -mx-6 -mt-2 px-2">
+      <div className="flex border-b border-border mb-4">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+            type="button"
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 -mb-px transition-colors ${
               activeTab === tab.id
                 ? "border-accent text-accent"
                 : "border-transparent text-muted hover:text-text-primary"
@@ -179,7 +180,7 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
       </div>
 
       {/* Content */}
-      <div className="mt-4 min-h-[400px]">
+      <div className="h-[540px] overflow-y-auto">
         {/* Education Tab */}
         {activeTab === "education" && (
           <div className="space-y-4">
