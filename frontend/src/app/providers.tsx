@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import {
   getDefaultConfig,
   RainbowKitProvider,
@@ -25,8 +25,6 @@ export const config = getDefaultConfig({
   ssr: true,
 });
 
-const queryClient = new QueryClient();
-
 const customTheme = darkTheme({
   accentColor: "#6366f1",
   accentColorForeground: "white",
@@ -36,6 +34,8 @@ const customTheme = darkTheme({
 });
 
 export function Providers({ children }: { children: ReactNode }) {
+  const [queryClient] = useState(() => new QueryClient());
+
   return (
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
