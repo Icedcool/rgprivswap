@@ -19,17 +19,26 @@ export function usePrivacyPool() {
     address: CONTRACT_ADDRESSES.MOCK_PRIVACY_POOL,
     abi: MockPrivacyPoolABI,
     functionName: "getDepositsCount",
+    query: {
+      refetchInterval: false,
+      refetchOnWindowFocus: false,
+      staleTime: 30000, // 30 seconds
+    },
   });
 
   const { data: anonymitySetSize, refetch: refetchAnonymity } = useReadContract({
     address: CONTRACT_ADDRESSES.MOCK_PRIVACY_POOL,
     abi: MockPrivacyPoolABI,
     functionName: "getAnonymitySetSize",
+    query: {
+      refetchInterval: false,
+      refetchOnWindowFocus: false,
+      staleTime: 30000,
+    },
   });
 
-  const refetch = () => {
-    refetchCount();
-    refetchAnonymity();
+  const refetch = async () => {
+    await Promise.all([refetchCount(), refetchAnonymity()]);
   };
 
   const getAnonymityInfo = (): AnonymityInfo | null => {
@@ -53,12 +62,17 @@ export function usePrivacyPool() {
   };
 }
 
-export function useDeposits(start: number = 0, count: number = 10) {
+export function useDeposits(start: number = 0, count: number = 20) {
   const { data, isLoading, refetch } = useReadContract({
     address: CONTRACT_ADDRESSES.MOCK_PRIVACY_POOL,
     abi: MockPrivacyPoolABI,
     functionName: "getDeposits",
     args: [BigInt(start), BigInt(count)],
+    query: {
+      refetchInterval: false,
+      refetchOnWindowFocus: false,
+      staleTime: 30000,
+    },
   });
 
   const deposits: Deposit[] = data

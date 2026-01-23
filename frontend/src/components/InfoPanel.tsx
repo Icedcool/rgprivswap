@@ -52,7 +52,7 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
 
   // Privacy Pool data
   const { depositsCount, anonymityInfo, refetch: refetchPool } = usePrivacyPool();
-  const { deposits, isLoading: depositsLoading, refetch: refetchDeposits } = useDeposits(0, 50);
+  const { deposits, isLoading: depositsLoading, refetch: refetchDeposits } = useDeposits(0, 20);
 
   // Shield data
   const [selectedToken, setSelectedToken] = useState<TokenKey>("WETH");
@@ -83,11 +83,34 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
     setUserDeposits(getShieldedDeposits());
   }, []);
 
-  const refreshAll = useCallback(() => {
-    refetchPool();
-    refetchDeposits();
-    refreshUserDeposits();
-  }, [refetchPool, refetchDeposits, refreshUserDeposits]);
+  const [refreshState, setRefreshState] = useState<"idle" | "refreshing" | "cooldown">("idle");
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
+
+  const refreshAll = useCallback(async () => {
+    if (refreshState !== "idle") return;
+
+    setRefreshState("refreshing");
+    try {
+      await Promise.all([refetchPool(), refetchDeposits()]);
+      refreshUserDeposits();
+
+      // Start 10 second cooldown
+      setRefreshState("cooldown");
+      setCooldownSeconds(10);
+      const interval = setInterval(() => {
+        setCooldownSeconds((prev) => {
+          if (prev <= 1) {
+            clearInterval(interval);
+            setRefreshState("idle");
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    } catch {
+      setRefreshState("idle");
+    }
+  }, [refetchPool, refetchDeposits, refreshUserDeposits, refreshState]);
 
   useEffect(() => {
     refreshUserDeposits();
@@ -420,9 +443,12 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
 
             <button
               onClick={refreshAll}
-              className="w-full text-sm text-accent hover:text-accent-hover py-2"
+              disabled={refreshState !== "idle"}
+              className="w-full text-sm text-accent hover:text-accent-hover py-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Refresh Pool Data
+              {refreshState === "refreshing" && "Fetching pool data..."}
+              {refreshState === "cooldown" && `Wait ${cooldownSeconds}s`}
+              {refreshState === "idle" && "Refresh Pool Data"}
             </button>
           </div>
         )}
