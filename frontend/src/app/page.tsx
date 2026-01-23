@@ -4,6 +4,7 @@ import { WalletButton } from "@/components/WalletButton";
 import { SwapCard } from "@/components/SwapCard";
 import { StepVisualizer } from "@/components/StepVisualizer";
 import { InfoPanel } from "@/components/InfoPanel";
+import { PrivacyModeToggle } from "@/components/PrivacyModeToggle";
 import { usePrivateSwap } from "@/hooks/usePrivateSwap";
 
 export default function Home() {
@@ -40,6 +41,7 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-4">
+            <PrivacyModeToggle />
             <a
               href="https://github.com/Icedcool/rgprivswap"
               target="_blank"
