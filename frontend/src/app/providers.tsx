@@ -9,6 +9,7 @@ import {
 import { WagmiProvider, http } from "wagmi";
 import { sepolia } from "wagmi/chains";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { PrivacyModeProvider } from "@/lib/privacy/context";
 
 import "@rainbow-me/rainbowkit/styles.css";
 
@@ -52,7 +53,9 @@ export function Providers({ children }: { children: ReactNode }) {
             },
           }}
         >
-          {children}
+          <PrivacyModeProvider>
+            {children}
+          </PrivacyModeProvider>
         </RainbowKitProvider>
       </QueryClientProvider>
     </WagmiProvider>
