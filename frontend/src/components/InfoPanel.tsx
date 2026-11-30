@@ -185,16 +185,18 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             type="button"
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 -mb-px transition-colors ${
+            className={`flex items-center gap-2 px-4 py-3 text-xs font-mono font-medium border-b -mb-px transition-all ${
               activeTab === tab.id
-                ? "border-accent text-accent"
-                : "border-transparent text-muted hover:text-text-primary"
+                ? "border-cipher text-cipher"
+                : "border-transparent text-muted hover:text-text-secondary"
             }`}
           >
-            {tab.icon}
+            <span className={activeTab === tab.id ? "text-cipher" : ""}>{tab.icon}</span>
             <span className="hidden sm:inline">{tab.label}</span>
             {tab.badge && (
-              <span className={`px-1.5 py-0.5 text-xs rounded-full text-white ${tab.badgeColor}`}>
+              <span className={`px-1.5 py-0.5 text-xs rounded font-mono ${
+                activeTab === tab.id ? "bg-cipher/20 text-cipher" : "bg-border text-text-secondary"
+              }`}>
                 {tab.badge}
               </span>
             )}
@@ -207,8 +209,8 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
         {/* Education Tab */}
         {activeTab === "education" && (
           <div className="space-y-4">
-            <p className="text-sm text-muted">
-              This demo shows how privacy pools work. When you swap, tokens go through these steps:
+            <p className="text-xs font-mono text-text-secondary">
+              // privacy pool execution flow
             </p>
             <div className="space-y-3">
               {PRIVACY_STEPS.map((step, index) => {
@@ -216,28 +218,30 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
                 return (
                   <div
                     key={step.id}
-                    className={`p-3 rounded-lg border transition-colors ${
+                    className={`p-3 rounded-lg border transition-all ${
                       isActive
-                        ? "border-accent bg-accent/10"
-                        : "border-border bg-background"
+                        ? "border-cipher/30 bg-cipher/5"
+                        : "border-border bg-void/30"
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                        className={`w-6 h-6 rounded flex items-center justify-center text-xs font-mono font-bold ${
                           isActive
-                            ? "bg-accent text-white"
-                            : "bg-card text-muted"
+                            ? "bg-cipher text-void shadow-glow"
+                            : "bg-card text-muted border border-border"
                         }`}
                       >
                         {step.id}
                       </div>
                       <div className="flex-1">
-                        <h4 className="font-medium text-sm">{step.title}</h4>
-                        <p className="text-xs text-muted mt-0.5">{step.description}</p>
+                        <h4 className={`font-mono text-sm ${isActive ? "text-cipher" : "text-text-primary"}`}>{step.title}</h4>
+                        <p className="text-xs text-text-secondary mt-0.5">{step.description}</p>
                       </div>
                     </div>
-                    <code className="block mt-2 text-xs font-mono text-accent/80 bg-background p-2 rounded overflow-x-auto">
+                    <code className={`block mt-2 text-xs font-mono p-2 rounded overflow-x-auto ${
+                      isActive ? "text-cipher bg-void/50" : "text-cipher/60 bg-void/30"
+                    }`}>
                       {step.code}
                     </code>
                   </div>
@@ -245,18 +249,18 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
               })}
             </div>
             {(commitment || nullifier) && (
-              <div className="p-3 bg-background border border-border rounded-lg">
-                <h4 className="text-sm font-medium mb-2">Current Values</h4>
+              <div className="p-3 bg-void/50 border border-cipher/20 rounded-lg">
+                <h4 className="text-xs font-mono text-cipher mb-2">// current_state</h4>
                 {commitment && (
-                  <div className="text-xs">
-                    <span className="text-muted">Commitment: </span>
-                    <span className="font-mono text-accent">{formatCommitment(commitment)}</span>
+                  <div className="text-xs font-mono">
+                    <span className="text-muted">commitment: </span>
+                    <span className="text-cipher">{formatCommitment(commitment)}</span>
                   </div>
                 )}
                 {nullifier && (
-                  <div className="text-xs mt-1">
-                    <span className="text-muted">Nullifier: </span>
-                    <span className="font-mono text-privacy">{formatCommitment(nullifier)}</span>
+                  <div className="text-xs font-mono mt-1">
+                    <span className="text-muted">nullifier: </span>
+                    <span className="text-signal">{formatCommitment(nullifier)}</span>
                   </div>
                 )}
               </div>
@@ -268,14 +272,14 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
         {activeTab === "shield" && (
           <div className="space-y-4">
             {!isConnected && !address ? (
-              <div className="text-center py-12 text-muted">
-                Connect your wallet to shield tokens
+              <div className="text-center py-12 text-muted font-mono text-sm">
+                // connect wallet to shield tokens
               </div>
             ) : (
               <>
                 <div>
-                  <h4 className="text-sm font-medium mb-2">Shield Tokens</h4>
-                  <p className="text-xs text-muted mb-3">
+                  <h4 className="text-xs font-mono text-cipher mb-2">// shield_tokens</h4>
+                  <p className="text-xs text-text-secondary mb-3 font-mono">
                     Deposit tokens to build the anonymity set.
                   </p>
 
@@ -285,10 +289,10 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
                       <button
                         key={token}
                         onClick={() => setSelectedToken(token)}
-                        className={`px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
+                        className={`px-4 py-2 rounded-lg border text-xs font-mono font-medium transition-all ${
                           selectedToken === token
-                            ? "border-accent bg-accent/10 text-accent"
-                            : "border-border bg-background hover:bg-card-hover text-text-secondary"
+                            ? "border-cipher bg-cipher/10 text-cipher"
+                            : "border-border bg-void/30 hover:border-cipher/30 text-text-secondary"
                         }`}
                       >
                         {token}
@@ -303,25 +307,25 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
                       value={amount}
                       onChange={(e) => setAmount(e.target.value)}
                       placeholder="0.0"
-                      className="w-full p-3 pr-16 bg-background border border-border rounded-lg text-text-primary focus:outline-none focus:border-accent"
+                      className="w-full p-3 pr-16 bg-void/50 border border-border rounded-lg text-text-primary font-mono focus:outline-none focus:border-cipher/30 transition-all"
                       disabled={isShielding}
                     />
                     <button
                       onClick={() => setAmount(formattedBalance)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-accent hover:text-accent-hover"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-cipher hover:text-glow transition-all"
                     >
-                      MAX
+                      [MAX]
                     </button>
                   </div>
 
-                  <div className="text-xs text-muted mb-3">
-                    Balance: {parseFloat(formattedBalance).toFixed(6)} {selectedToken}
+                  <div className="text-xs font-mono text-muted mb-3">
+                    bal: {parseFloat(formattedBalance).toFixed(6)} {selectedToken}
                   </div>
 
                   <button
                     onClick={handleShield}
                     disabled={isShielding || !amount || parseFloat(amount) <= 0}
-                    className="w-full py-3 rounded-lg font-semibold transition-all bg-gradient-to-r from-accent to-privacy text-white hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full btn-privacy"
                   >
                     {isShielding ? (
                       <span className="flex items-center justify-center gap-2">
@@ -329,10 +333,10 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
                           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                         </svg>
-                        {shieldState.step === "approving" ? "Approving..." : "Shielding..."}
+                        {shieldState.step === "approving" ? "approving..." : "shielding..."}
                       </span>
                     ) : (
-                      "Shield Tokens"
+                      "shield tokens"
                     )}
                   </button>
 
@@ -341,26 +345,26 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
 
                 {/* User Deposits */}
                 <div className="border-t border-border pt-4">
-                  <h4 className="text-sm font-medium mb-2">My Shielded Deposits ({userDeposits.length})</h4>
+                  <h4 className="text-xs font-mono text-text-secondary mb-2">// my_deposits [{userDeposits.length}]</h4>
                   {userDeposits.length === 0 ? (
-                    <p className="text-xs text-muted text-center py-4">No shielded deposits yet</p>
+                    <p className="text-xs font-mono text-muted text-center py-4">no shielded deposits</p>
                   ) : (
                     <div className="space-y-2 max-h-48 overflow-y-auto">
                       {userDeposits.map((deposit) => (
-                        <div key={deposit.commitment} className="p-3 bg-background border border-border rounded-lg">
+                        <div key={deposit.commitment} className="p-3 bg-void/30 border border-border rounded-lg hover:border-cipher/20 transition-all">
                           <div className="flex items-center justify-between">
                             <div>
-                              <div className="font-mono text-xs text-muted">{formatCommitment(deposit.commitment)}</div>
-                              <div className="text-sm font-medium">
+                              <div className="font-mono text-xs text-cipher/60">{formatCommitment(deposit.commitment)}</div>
+                              <div className="text-sm font-mono font-medium text-text-primary">
                                 {formatUnits(BigInt(deposit.amount), deposit.tokenDecimals)} {deposit.tokenSymbol}
                               </div>
                             </div>
                             <button
                               onClick={() => handleUnshield(deposit)}
                               disabled={isUnshielding}
-                              className="px-3 py-1.5 rounded-lg text-xs font-medium bg-accent/10 text-accent hover:bg-accent/20 disabled:opacity-50 transition-colors"
+                              className="px-3 py-1.5 rounded text-xs font-mono font-medium bg-cipher/10 text-cipher hover:bg-cipher/20 disabled:opacity-50 transition-all border border-cipher/20"
                             >
-                              Unshield
+                              unshield
                             </button>
                           </div>
                         </div>
@@ -379,29 +383,29 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
           <div className="space-y-4">
             {/* Stats */}
             <div className="grid grid-cols-3 gap-3">
-              <div className="p-3 bg-background border border-border rounded-lg text-center">
-                <div className="text-xl font-bold">{depositsCount}</div>
-                <div className="text-xs text-muted">Total</div>
+              <div className="p-3 bg-void/30 border border-border rounded-lg text-center">
+                <div className="text-xl font-mono font-bold text-text-primary">{depositsCount}</div>
+                <div className="text-xs font-mono text-muted">total</div>
               </div>
-              <div className="p-3 bg-background border border-border rounded-lg text-center">
-                <div className={`text-xl font-bold ${anonymityInfo ? getPrivacyScoreColor(anonymityInfo.privacyScore) : "text-muted"}`}>
+              <div className="p-3 bg-void/30 border border-border rounded-lg text-center">
+                <div className={`text-xl font-mono font-bold ${anonymityInfo ? getPrivacyScoreColor(anonymityInfo.privacyScore).replace("text-green-500", "text-cipher").replace("text-yellow-500", "text-alert").replace("text-red-500", "text-error") : "text-muted"}`}>
                   {anonymityInfo?.setSize ?? 0}
                 </div>
-                <div className="text-xs text-muted">Anonymity</div>
+                <div className="text-xs font-mono text-muted">anon_set</div>
               </div>
-              <div className="p-3 bg-background border border-border rounded-lg text-center">
-                <div className={`text-xl font-bold capitalize ${anonymityInfo ? getPrivacyScoreColor(anonymityInfo.privacyScore) : "text-muted"}`}>
+              <div className="p-3 bg-void/30 border border-border rounded-lg text-center">
+                <div className={`text-xl font-mono font-bold capitalize ${anonymityInfo ? getPrivacyScoreColor(anonymityInfo.privacyScore).replace("text-green-500", "text-cipher").replace("text-yellow-500", "text-alert").replace("text-red-500", "text-error") : "text-muted"}`}>
                   {anonymityInfo?.privacyScore ?? "N/A"}
                 </div>
-                <div className="text-xs text-muted">Privacy</div>
+                <div className="text-xs font-mono text-muted">privacy</div>
               </div>
             </div>
 
             {anonymityInfo && (
-              <div className={`p-3 rounded-lg border text-sm ${
-                anonymityInfo.privacyScore === "high" ? "bg-green-500/10 border-green-500/30 text-green-500" :
-                anonymityInfo.privacyScore === "medium" ? "bg-yellow-500/10 border-yellow-500/30 text-yellow-500" :
-                "bg-red-500/10 border-red-500/30 text-red-500"
+              <div className={`p-3 rounded-lg border text-xs font-mono ${
+                anonymityInfo.privacyScore === "high" ? "bg-cipher/5 border-cipher/20 text-cipher" :
+                anonymityInfo.privacyScore === "medium" ? "bg-alert/5 border-alert/20 text-alert" :
+                "bg-error/5 border-error/20 text-error"
               }`}>
                 {getPrivacyScoreDescription(anonymityInfo.privacyScore)}
               </div>
@@ -409,14 +413,14 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
 
             {/* Active Deposits */}
             <div>
-              <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
-                <span className="w-2 h-2 bg-privacy rounded-full"></span>
-                Active ({activeDeposits.length})
+              <h4 className="text-xs font-mono text-text-secondary mb-2 flex items-center gap-2">
+                <span className="w-2 h-2 bg-cipher rounded-full shadow-glow"></span>
+                active [{activeDeposits.length}]
               </h4>
               {depositsLoading ? (
-                <p className="text-xs text-muted text-center py-4">Loading...</p>
+                <p className="text-xs font-mono text-muted text-center py-4">loading...</p>
               ) : activeDeposits.length === 0 ? (
-                <p className="text-xs text-muted text-center py-4">No active deposits</p>
+                <p className="text-xs font-mono text-muted text-center py-4">no active deposits</p>
               ) : (
                 <div className="space-y-2 max-h-32 overflow-y-auto">
                   {activeDeposits.map((deposit) => (
@@ -429,11 +433,11 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
             {/* Spent Deposits */}
             {spentDeposits.length > 0 && (
               <div>
-                <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
+                <h4 className="text-xs font-mono text-text-secondary mb-2 flex items-center gap-2">
                   <span className="w-2 h-2 bg-muted rounded-full"></span>
-                  Spent ({spentDeposits.length})
+                  spent [{spentDeposits.length}]
                 </h4>
-                <div className="space-y-2 max-h-32 overflow-y-auto opacity-60">
+                <div className="space-y-2 max-h-32 overflow-y-auto opacity-50">
                   {spentDeposits.slice(0, 5).map((deposit) => (
                     <DepositRow key={deposit.commitment} deposit={deposit} />
                   ))}
@@ -444,11 +448,11 @@ export function InfoPanel({ currentStep, commitment, nullifier }: InfoPanelProps
             <button
               onClick={refreshAll}
               disabled={refreshState !== "idle"}
-              className="w-full text-sm text-accent hover:text-accent-hover py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full text-xs font-mono text-cipher hover:text-glow py-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
             >
-              {refreshState === "refreshing" && "Fetching pool data..."}
-              {refreshState === "cooldown" && `Wait ${cooldownSeconds}s`}
-              {refreshState === "idle" && "Refresh Pool Data"}
+              {refreshState === "refreshing" && "> fetching pool data..."}
+              {refreshState === "cooldown" && `> cooldown: ${cooldownSeconds}s`}
+              {refreshState === "idle" && "[refresh pool data]"}
             </button>
           </div>
         )}
@@ -461,14 +465,14 @@ function DepositRow({ deposit }: { deposit: Deposit }) {
   const tokenSymbol = getTokenSymbol(deposit.token);
   const tokenDecimals = getTokenDecimals(deposit.token);
   return (
-    <div className="p-2 bg-background border border-border rounded-lg flex items-center justify-between">
+    <div className="p-2 bg-void/30 border border-border rounded-lg flex items-center justify-between hover:border-cipher/20 transition-all">
       <div className="flex items-center gap-2">
-        <span className={`w-2 h-2 rounded-full ${deposit.spent ? "bg-muted" : "bg-privacy"}`} />
-        <span className="font-mono text-xs text-muted">{formatCommitment(deposit.commitment)}</span>
+        <span className={`w-1.5 h-1.5 rounded-full ${deposit.spent ? "bg-muted" : "bg-cipher shadow-glow"}`} />
+        <span className="font-mono text-xs text-cipher/60">{formatCommitment(deposit.commitment)}</span>
       </div>
       <div className="text-right">
-        <div className="text-sm font-medium">{formatUnits(deposit.amount, tokenDecimals)} {tokenSymbol}</div>
-        <div className="text-xs text-muted">{timeAgo(deposit.timestamp)}</div>
+        <div className="text-sm font-mono font-medium text-text-primary">{formatUnits(deposit.amount, tokenDecimals)} {tokenSymbol}</div>
+        <div className="text-xs font-mono text-muted">{timeAgo(deposit.timestamp)}</div>
       </div>
     </div>
   );
@@ -479,20 +483,20 @@ function StatusMessage({ state, onReset, type }: { state: ShieldState | Unshield
 
   if (state.step === "complete") {
     return (
-      <div className="mt-3 p-2 rounded-lg bg-green-500/10 border border-green-500/30 flex items-center justify-between">
-        <span className="text-sm text-green-500">
-          {type === "shield" ? "Shielded!" : "Unshielded!"}
+      <div className="mt-3 p-2 rounded-lg bg-cipher/5 border border-cipher/20 flex items-center justify-between">
+        <span className="text-xs font-mono text-cipher">
+          {type === "shield" ? "> shielded successfully" : "> unshielded successfully"}
         </span>
-        <button onClick={onReset} className="text-xs text-muted hover:text-text-primary">Dismiss</button>
+        <button onClick={onReset} className="text-xs font-mono text-muted hover:text-cipher transition-colors">[dismiss]</button>
       </div>
     );
   }
 
   if (state.step === "error") {
     return (
-      <div className="mt-3 p-2 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center justify-between">
-        <span className="text-sm text-red-500">{state.error}</span>
-        <button onClick={onReset} className="text-xs text-muted hover:text-text-primary">Dismiss</button>
+      <div className="mt-3 p-2 rounded-lg bg-error/5 border border-error/20 flex items-center justify-between">
+        <span className="text-xs font-mono text-error">{state.error}</span>
+        <button onClick={onReset} className="text-xs font-mono text-muted hover:text-error transition-colors">[dismiss]</button>
       </div>
     );
   }
