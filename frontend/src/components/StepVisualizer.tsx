@@ -101,20 +101,20 @@ export function StepVisualizer({
 
   return (
     <div className="card max-w-md w-full mx-auto mt-4">
-      <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-        <span className="privacy-badge">
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <h3 className="text-sm font-mono mb-4 flex items-center gap-2 text-text-secondary">
+        <span className="privacy-badge text-xs">
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
         </span>
-        Private Swap Progress
+        swap_progress
       </h3>
 
       <div className="relative">
         {/* Progress Line */}
-        <div className="absolute left-4 top-4 bottom-4 w-0.5 bg-border" />
+        <div className="absolute left-4 top-4 bottom-4 w-px bg-border" />
         <div
-          className="absolute left-4 top-4 w-0.5 bg-privacy transition-all duration-500"
+          className="absolute left-4 top-4 w-px bg-cipher transition-all duration-500 shadow-glow"
           style={{
             height: `${Math.max(0, (currentStepNum - 1) * 25)}%`,
           }}
@@ -128,12 +128,12 @@ export function StepVisualizer({
               <div key={step.id} className="relative flex items-start gap-4 pl-2">
                 {/* Step Indicator */}
                 <div
-                  className={`relative z-10 flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${
+                  className={`relative z-10 flex-shrink-0 w-6 h-6 rounded flex items-center justify-center transition-all duration-300 font-mono text-xs ${
                     status === "completed"
-                      ? "bg-privacy text-white"
+                      ? "bg-cipher text-void shadow-glow"
                       : status === "active"
-                      ? "bg-accent text-white animate-pulse"
-                      : "bg-card border border-border text-muted"
+                      ? "bg-cipher text-void animate-glow-pulse"
+                      : "bg-void border border-border text-muted"
                   }`}
                 >
                   {status === "completed" ? (
@@ -141,55 +141,55 @@ export function StepVisualizer({
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                     </svg>
                   ) : (
-                    <span className="text-xs">{step.id}</span>
+                    <span>{step.id}</span>
                   )}
                 </div>
 
                 {/* Step Content */}
                 <div className="flex-1 pb-4">
                   <div className="flex items-center gap-2">
-                    <span className={status === "active" ? "text-accent" : "text-muted"}>
+                    <span className={`w-4 h-4 ${status === "active" ? "text-cipher" : status === "completed" ? "text-cipher/70" : "text-muted"}`}>
                       {step.icon}
                     </span>
                     <h4
-                      className={`font-medium ${
+                      className={`font-mono text-sm ${
                         status === "active"
-                          ? "text-accent"
+                          ? "text-cipher text-glow"
                           : status === "completed"
-                          ? "text-privacy"
+                          ? "text-cipher/80"
                           : "text-muted"
                       }`}
                     >
                       {step.name}
                     </h4>
                     {status === "active" && (
-                      <span className="ml-auto text-xs text-muted animate-pulse">
-                        In progress...
+                      <span className="ml-auto text-xs font-mono text-muted animate-pulse">
+                        processing...
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-muted mt-1">{step.description}</p>
+                  <p className="text-xs text-text-secondary mt-1">{step.description}</p>
 
                   {/* Step-specific details */}
                   {step.id === 1 && commitment && status !== "pending" && (
-                    <div className="mt-2 p-2 bg-background border border-border rounded text-xs font-mono">
-                      <span className="text-muted">commitment: </span>
-                      <span className="text-accent">{formatCommitment(commitment)}</span>
+                    <div className="mt-2 p-2 bg-void/50 border border-border rounded text-xs font-mono">
+                      <span className="text-muted">commit: </span>
+                      <span className="text-cipher">{formatCommitment(commitment)}</span>
                     </div>
                   )}
                   {step.id === 2 && amountIn && status !== "pending" && (
-                    <div className="mt-2 text-xs text-muted">
-                      {amountIn} {tokenIn} → PrivacyPool
+                    <div className="mt-2 text-xs font-mono text-text-secondary">
+                      {amountIn} {tokenIn} <span className="text-muted">→</span> pool
                     </div>
                   )}
                   {step.id === 3 && status !== "pending" && (
-                    <div className="mt-2 text-xs text-muted">
-                      PrivacyPool → Uniswap → PrivacyPool
+                    <div className="mt-2 text-xs font-mono text-text-secondary">
+                      pool <span className="text-muted">→</span> uniswap <span className="text-muted">→</span> pool
                     </div>
                   )}
                   {step.id === 4 && status !== "pending" && (
-                    <div className="mt-2 text-xs text-muted">
-                      {amountOut || "?"} {tokenOut} → Your Wallet
+                    <div className="mt-2 text-xs font-mono text-text-secondary">
+                      {amountOut || "?"} {tokenOut} <span className="text-muted">→</span> wallet
                     </div>
                   )}
                 </div>
@@ -202,13 +202,13 @@ export function StepVisualizer({
       {/* Transaction Hash */}
       {txHash && (
         <div className="mt-4 pt-4 border-t border-border">
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-muted">Transaction:</span>
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-mono text-muted">tx_hash:</span>
             <a
               href={`https://sepolia.etherscan.io/tx/${txHash}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-accent hover:text-accent-hover font-mono text-xs flex items-center gap-1"
+              className="text-cipher hover:text-glow font-mono text-xs flex items-center gap-1 transition-all"
             >
               {txHash.slice(0, 10)}...{txHash.slice(-8)}
               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -221,31 +221,30 @@ export function StepVisualizer({
 
       {/* Completion Message */}
       {currentStep === "complete" && (
-        <div className="mt-4 p-3 bg-privacy/10 border border-privacy/30 rounded-lg">
-          <div className="flex items-center gap-2 text-privacy">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="mt-4 p-3 bg-cipher/5 border border-cipher/20 rounded-lg">
+          <div className="flex items-center gap-2 text-cipher">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span className="font-medium">Private Swap Complete!</span>
+            <span className="font-mono text-sm">swap_complete</span>
           </div>
-          <p className="text-sm text-muted mt-1">
-            Your swap was executed through the privacy pool, breaking the on-chain link
-            between your input and output.
+          <p className="text-xs text-text-secondary mt-2 font-mono">
+            Transaction executed through privacy pool. On-chain link broken.
           </p>
         </div>
       )}
 
       {/* Error Message */}
       {currentStep === "error" && (
-        <div className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
-          <div className="flex items-center gap-2 text-red-500">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="mt-4 p-3 bg-error/5 border border-error/20 rounded-lg">
+          <div className="flex items-center gap-2 text-error">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span className="font-medium">Swap Failed</span>
+            <span className="font-mono text-sm">swap_failed</span>
           </div>
-          <p className="text-sm text-muted mt-1">
-            Something went wrong during the swap. Please try again.
+          <p className="text-xs text-text-secondary mt-2 font-mono">
+            Error during execution. Please try again.
           </p>
         </div>
       )}

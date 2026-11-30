@@ -37,17 +37,17 @@ function TokenInput({
   const otherToken = token === "WETH" ? "USDC" : "WETH";
 
   return (
-    <div className="bg-background border border-border rounded-xl p-4">
+    <div className="bg-void/50 border border-border rounded-lg p-4 transition-all duration-200 focus-within:border-cipher/30 focus-within:shadow-[0_0_0_3px_rgba(0,255,157,0.05)]">
       <div className="flex justify-between items-center mb-2">
-        <span className="text-sm text-muted">{label}</span>
-        <span className="text-sm text-muted">
-          Balance: {balance} {tokenInfo.symbol}
+        <span className="text-xs text-muted font-mono uppercase tracking-wider">{label}</span>
+        <span className="text-xs text-text-secondary font-mono">
+          <span className="text-muted">bal:</span> {parseFloat(balance).toFixed(4)} {tokenInfo.symbol}
           {showMax && parseFloat(balance) > 0 && (
             <button
               onClick={onMax}
-              className="ml-2 text-accent hover:text-accent-hover text-xs"
+              className="ml-2 text-cipher hover:text-glow text-xs font-semibold transition-all"
             >
-              MAX
+              [MAX]
             </button>
           )}
         </span>
@@ -59,18 +59,18 @@ function TokenInput({
           onChange={(e) => onAmountChange?.(e.target.value)}
           placeholder="0.0"
           disabled={disabled}
-          className="flex-1 min-w-0 bg-transparent text-2xl font-semibold text-text-primary outline-none disabled:text-muted"
+          className="flex-1 min-w-0 bg-transparent text-2xl font-mono font-semibold text-text-primary outline-none disabled:text-muted placeholder:text-muted/50"
         />
         {onTokenChange ? (
           <button
             onClick={() => onTokenChange(otherToken)}
-            className="token-badge hover:bg-card-hover transition-colors flex-shrink-0"
+            className="token-badge hover:border-cipher/30 transition-all flex-shrink-0"
           >
-            <span className="font-semibold">{tokenInfo.symbol}</span>
+            <span className="font-mono font-semibold">{tokenInfo.symbol}</span>
           </button>
         ) : (
           <div className="token-badge flex-shrink-0">
-            <span className="font-semibold">{tokenInfo.symbol}</span>
+            <span className="font-mono font-semibold">{tokenInfo.symbol}</span>
           </div>
         )}
       </div>
@@ -266,11 +266,11 @@ export function SwapCard() {
     <div className="card max-w-md w-full mx-auto">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-semibold">Private Swap</h2>
+        <h2 className="text-lg font-semibold font-mono">Private Swap</h2>
         <div className="flex items-center gap-2">
-          <span className="privacy-badge">
+          <span className="privacy-badge text-xs">
             <svg
-              className="w-4 h-4"
+              className="w-3.5 h-3.5"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -282,14 +282,14 @@ export function SwapCard() {
                 d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
               />
             </svg>
-            Privacy Enabled
+            shielded
           </span>
           <button
             onClick={() => setShowSettings(!showSettings)}
-            className="p-2 hover:bg-card-hover rounded-lg transition-colors"
+            className={`p-2 rounded-lg transition-all ${showSettings ? 'bg-cipher/10 text-cipher' : 'hover:bg-card-hover text-text-secondary'}`}
           >
             <svg
-              className="w-5 h-5 text-muted"
+              className="w-4 h-4"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -313,18 +313,18 @@ export function SwapCard() {
 
       {/* Settings Panel */}
       {showSettings && (
-        <div className="mb-4 p-4 bg-background border border-border rounded-xl">
+        <div className="mb-4 p-4 bg-void/50 border border-border rounded-lg">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-muted">Slippage Tolerance</span>
-            <div className="flex items-center gap-2">
+            <span className="text-xs text-muted font-mono uppercase tracking-wider">Slippage</span>
+            <div className="flex items-center gap-1.5">
               {[0.1, 0.5, 1.0].map((value) => (
                 <button
                   key={value}
                   onClick={() => setSlippage(value)}
-                  className={`px-3 py-1 rounded-lg text-sm transition-colors ${
+                  className={`px-2.5 py-1 rounded text-xs font-mono transition-all ${
                     slippage === value
-                      ? "bg-accent text-white"
-                      : "bg-card hover:bg-card-hover text-muted"
+                      ? "bg-cipher text-void font-semibold"
+                      : "bg-card hover:bg-card-hover text-text-secondary border border-border"
                   }`}
                 >
                   {value}%
@@ -334,9 +334,9 @@ export function SwapCard() {
                 type="number"
                 value={slippage}
                 onChange={(e) => setSlippage(parseFloat(e.target.value) || 0)}
-                className="w-16 px-2 py-1 bg-card border border-border rounded-lg text-sm text-center"
+                className="w-14 px-2 py-1 bg-card border border-border rounded text-xs font-mono text-center focus:outline-none focus:border-cipher/30"
               />
-              <span className="text-muted text-sm">%</span>
+              <span className="text-muted text-xs font-mono">%</span>
             </div>
           </div>
         </div>
@@ -355,14 +355,14 @@ export function SwapCard() {
           onMax={handleMax}
         />
 
-        {/* Swap button */}
+        {/* Swap direction button */}
         <div className="flex justify-center -my-2 relative z-10">
           <button
             onClick={handleSwapTokens}
-            className="p-2 bg-card border border-border rounded-xl hover:bg-card-hover transition-colors"
+            className="p-2.5 bg-card border border-border rounded-lg hover:border-cipher/30 hover:bg-cipher/5 transition-all group"
           >
             <svg
-              className="w-5 h-5 text-muted"
+              className="w-4 h-4 text-text-secondary group-hover:text-cipher transition-colors"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -388,24 +388,24 @@ export function SwapCard() {
 
       {/* Quote details */}
       {quote && (
-        <div className="mt-4 p-3 bg-background border border-border rounded-xl space-y-2 text-sm">
-          <div className="flex justify-between text-muted">
-            <span>Exchange Rate</span>
-            <span>{quote.exchangeRate}</span>
+        <div className="mt-4 p-3 bg-void/30 border border-border rounded-lg space-y-2 text-xs font-mono">
+          <div className="flex justify-between">
+            <span className="text-muted">rate</span>
+            <span className="text-text-secondary">{quote.exchangeRate}</span>
           </div>
-          <div className="flex justify-between text-muted">
-            <span>Price Impact</span>
+          <div className="flex justify-between">
+            <span className="text-muted">impact</span>
             <span
               className={
-                quote.priceImpact > 3 ? "text-red-500" : "text-green-500"
+                quote.priceImpact > 3 ? "text-error" : "text-cipher"
               }
             >
               {quote.priceImpact.toFixed(2)}%
             </span>
           </div>
-          <div className="flex justify-between text-muted">
-            <span>Minimum Received</span>
-            <span>
+          <div className="flex justify-between">
+            <span className="text-muted">min_out</span>
+            <span className="text-text-secondary">
               {quote.amountOutMin} {tokenOutInfo.symbol}
             </span>
           </div>
@@ -414,11 +414,17 @@ export function SwapCard() {
 
       {/* Swap State */}
       {swapState.step !== "idle" && (
-        <div className="mt-4 p-3 bg-background border border-border rounded-xl overflow-hidden">
+        <div className={`mt-4 p-3 rounded-lg overflow-hidden border ${
+          swapState.step === "error"
+            ? "bg-error/5 border-error/20"
+            : swapState.step === "complete"
+            ? "bg-cipher/5 border-cipher/20"
+            : "bg-void/50 border-border"
+        }`}>
           <div className="flex items-start gap-2">
             {isSwapping && (
               <svg
-                className="animate-spin h-4 w-4 text-accent flex-shrink-0 mt-0.5"
+                className="animate-spin h-4 w-4 text-cipher flex-shrink-0 mt-0.5"
                 fill="none"
                 viewBox="0 0 24 24"
               >
@@ -438,36 +444,36 @@ export function SwapCard() {
               </svg>
             )}
             <span
-              className={`text-sm break-words ${
+              className={`text-xs font-mono break-words ${
                 swapState.step === "error"
-                  ? "text-red-500"
+                  ? "text-error"
                   : swapState.step === "complete"
-                  ? "text-green-500"
-                  : "text-muted"
+                  ? "text-cipher"
+                  : "text-text-secondary"
               }`}
             >
-              {swapState.step === "approving" && "Approving tokens..."}
-              {swapState.step === "shielding" && "Shielding tokens..."}
-              {swapState.step === "swapping" && "Executing private swap..."}
-              {swapState.step === "unshielding" && "Unshielding tokens..."}
-              {swapState.step === "complete" && "Swap completed!"}
-              {swapState.step === "error" && swapState.error}
+              {swapState.step === "approving" && "> approving tokens..."}
+              {swapState.step === "shielding" && "> shielding tokens..."}
+              {swapState.step === "swapping" && "> executing private swap..."}
+              {swapState.step === "unshielding" && "> unshielding tokens..."}
+              {swapState.step === "complete" && "> swap completed successfully"}
+              {swapState.step === "error" && `> error: ${swapState.error}`}
             </span>
           </div>
           {swapState.step === "error" && (
             <button
               onClick={resetState}
-              className="mt-2 text-sm text-accent hover:text-accent-hover"
+              className="mt-2 text-xs font-mono text-cipher hover:text-glow transition-all"
             >
-              Try Again
+              [retry]
             </button>
           )}
           {swapState.step === "complete" && (
             <button
               onClick={resetState}
-              className="mt-2 text-sm text-accent hover:text-accent-hover"
+              className="mt-2 text-xs font-mono text-cipher hover:text-glow transition-all"
             >
-              New Swap
+              [new swap]
             </button>
           )}
         </div>
@@ -493,57 +499,57 @@ export function SwapCard() {
       {/* Faucet */}
       {walletReady && (
         <div className="mt-4 pt-4 border-t border-border">
-          <p className="text-sm text-muted mb-2">Need test tokens?</p>
+          <p className="text-xs text-muted font-mono mb-2">// request test tokens</p>
           <div className="flex gap-2">
             <button
               onClick={() => handleFaucet("WETH")}
               disabled={faucetStatus.loading === "WETH" || wethCooldown.isInCooldown}
-              className={`flex-1 px-3 py-2 border border-border rounded-xl text-sm transition-colors ${
+              className={`flex-1 px-3 py-2.5 border rounded-lg text-xs font-mono transition-all ${
                 wethCooldown.isInCooldown
-                  ? "bg-card/50 text-muted cursor-not-allowed"
-                  : "bg-card hover:bg-card-hover"
+                  ? "bg-void/30 border-border text-muted cursor-not-allowed"
+                  : "bg-card border-border hover:border-cipher/30 hover:bg-cipher/5 text-text-secondary"
               }`}
             >
               {faucetStatus.loading === "WETH" ? (
                 <span className="flex items-center justify-center gap-2">
-                  <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                  <svg className="animate-spin h-3 w-3" fill="none" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                   </svg>
-                  Requesting...
+                  requesting...
                 </span>
               ) : wethCooldown.isInCooldown ? (
-                <span className="text-xs">{formatCooldownTime(wethCooldown.remainingSeconds)}</span>
+                <span className="text-muted">{formatCooldownTime(wethCooldown.remainingSeconds)}</span>
               ) : (
-                `Get ${FAUCET_AMOUNTS.WETH} WETH`
+                `faucet(${FAUCET_AMOUNTS.WETH} WETH)`
               )}
             </button>
             <button
               onClick={() => handleFaucet("USDC")}
               disabled={faucetStatus.loading === "USDC" || usdcCooldown.isInCooldown}
-              className={`flex-1 px-3 py-2 border border-border rounded-xl text-sm transition-colors ${
+              className={`flex-1 px-3 py-2.5 border rounded-lg text-xs font-mono transition-all ${
                 usdcCooldown.isInCooldown
-                  ? "bg-card/50 text-muted cursor-not-allowed"
-                  : "bg-card hover:bg-card-hover"
+                  ? "bg-void/30 border-border text-muted cursor-not-allowed"
+                  : "bg-card border-border hover:border-cipher/30 hover:bg-cipher/5 text-text-secondary"
               }`}
             >
               {faucetStatus.loading === "USDC" ? (
                 <span className="flex items-center justify-center gap-2">
-                  <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                  <svg className="animate-spin h-3 w-3" fill="none" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                   </svg>
-                  Requesting...
+                  requesting...
                 </span>
               ) : usdcCooldown.isInCooldown ? (
-                <span className="text-xs">{formatCooldownTime(usdcCooldown.remainingSeconds)}</span>
+                <span className="text-muted">{formatCooldownTime(usdcCooldown.remainingSeconds)}</span>
               ) : (
-                `Get ${FAUCET_AMOUNTS.USDC} USDC`
+                `faucet(${FAUCET_AMOUNTS.USDC} USDC)`
               )}
             </button>
           </div>
           {faucetStatus.error && (
-            <p className="mt-2 text-xs text-red-500">{faucetStatus.error}</p>
+            <p className="mt-2 text-xs font-mono text-error">{faucetStatus.error}</p>
           )}
         </div>
       )}

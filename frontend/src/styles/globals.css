@@ -5,88 +5,266 @@
 @layer base {
   :root {
     --background: #0a0a0f;
-    --foreground: #ffffff;
+    --foreground: #f0f0f5;
+    --cipher: #00ff9d;
+    --cipher-glow: rgba(0, 255, 157, 0.15);
+  }
+
+  html {
+    @apply antialiased;
+    font-feature-settings: "ss01", "ss02", "cv01";
   }
 
   body {
-    @apply bg-background text-text-primary antialiased;
+    @apply bg-void text-text-primary;
+    background-image:
+      radial-gradient(ellipse at top, rgba(0, 255, 157, 0.04) 0%, transparent 50%),
+      linear-gradient(to bottom, #08080c, #0a0a0f);
+    min-height: 100vh;
+  }
+
+  /* Selection styling */
+  ::selection {
+    @apply bg-cipher/20 text-text-primary;
   }
 }
 
 @layer components {
+  /* Card with cipher border accent */
   .card {
-    @apply bg-card border border-border rounded-2xl p-6;
+    @apply relative bg-card border border-border rounded-lg p-6;
+    background: linear-gradient(145deg, #0f0f14, #0c0c11);
+    box-shadow:
+      0 0 0 1px rgba(0, 255, 157, 0.05),
+      0 20px 40px -20px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.02);
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 255, 157, 0.3), transparent);
+    opacity: 0.6;
   }
 
   .card-hover {
-    @apply hover:bg-card-hover transition-colors duration-200;
+    @apply transition-all duration-300;
   }
 
+  .card-hover:hover {
+    box-shadow:
+      0 0 0 1px rgba(0, 255, 157, 0.1),
+      0 25px 50px -20px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.03);
+    transform: translateY(-2px);
+  }
+
+  /* Primary button - cipher glow */
   .btn-primary {
-    @apply bg-accent hover:bg-accent-hover text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply relative bg-cipher/10 hover:bg-cipher/20 text-cipher font-semibold py-3 px-6 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+    border: 1px solid rgba(0, 255, 157, 0.3);
+    box-shadow: 0 0 20px rgba(0, 255, 157, 0.1);
   }
 
+  .btn-primary:hover:not(:disabled) {
+    border-color: rgba(0, 255, 157, 0.5);
+    box-shadow: 0 0 30px rgba(0, 255, 157, 0.2);
+  }
+
+  /* Privacy button - full cipher */
   .btn-privacy {
-    @apply bg-privacy hover:bg-privacy-dark text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 shadow-glow-privacy disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply relative font-mono font-semibold py-3 px-6 rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden;
+    background: linear-gradient(135deg, #00ff9d, #00cc7d);
+    color: #08080c;
+    box-shadow: 0 0 30px rgba(0, 255, 157, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
   }
 
+  .btn-privacy::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s ease;
+  }
+
+  .btn-privacy:hover:not(:disabled)::before {
+    transform: translateX(100%);
+  }
+
+  .btn-privacy:hover:not(:disabled) {
+    box-shadow: 0 0 40px rgba(0, 255, 157, 0.4);
+    transform: translateY(-1px);
+  }
+
+  .btn-privacy:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  /* Input fields */
   .input-field {
-    @apply bg-background border border-border rounded-xl px-4 py-3 text-text-primary placeholder-muted focus:outline-none focus:border-accent transition-colors;
+    @apply bg-void/50 border border-border rounded-lg px-4 py-3 text-text-primary placeholder-muted focus:outline-none transition-all duration-200;
   }
 
+  .input-field:focus {
+    border-color: rgba(0, 255, 157, 0.3);
+    box-shadow: 0 0 0 3px rgba(0, 255, 157, 0.05);
+  }
+
+  /* Token badge */
   .token-badge {
-    @apply inline-flex items-center gap-2 bg-card border border-[#3a3a4a] rounded-xl px-4 py-2 text-sm;
+    @apply inline-flex items-center gap-2 bg-void/50 border border-border rounded-lg px-4 py-2 text-sm font-mono;
   }
 
+  /* Step indicators */
   .step-indicator {
     @apply flex items-center justify-center w-8 h-8 rounded-full text-sm font-mono;
   }
 
   .step-pending {
-    @apply bg-card border border-border text-muted;
+    @apply bg-void border border-border text-muted;
   }
 
   .step-active {
-    @apply bg-accent text-white animate-pulse-slow;
+    @apply text-void border-0;
+    background: linear-gradient(135deg, #00ff9d, #00cc7d);
+    box-shadow: 0 0 20px rgba(0, 255, 157, 0.4);
+    animation: glow-pulse 2s ease-in-out infinite;
   }
 
   .step-completed {
-    @apply bg-privacy text-white;
+    @apply bg-cipher text-void;
   }
 
+  /* Code blocks */
   .code-block {
-    @apply bg-background border border-border rounded-lg p-4 font-mono text-sm overflow-x-auto;
+    @apply bg-void border border-border rounded-lg p-4 font-mono text-sm overflow-x-auto;
+    background: linear-gradient(135deg, rgba(8, 8, 12, 0.8), rgba(15, 15, 20, 0.8));
   }
 
+  /* Hash display with cipher styling */
   .hash-display {
-    @apply font-mono text-xs text-muted break-all;
+    @apply font-mono text-xs break-all;
+    color: #00ff9d;
+    text-shadow: 0 0 10px rgba(0, 255, 157, 0.3);
   }
 
+  /* Privacy badge */
   .privacy-badge {
-    @apply inline-flex items-center gap-1.5 text-privacy text-sm font-medium;
+    @apply inline-flex items-center gap-1.5 text-cipher text-sm font-medium font-mono;
+    text-shadow: 0 0 10px rgba(0, 255, 157, 0.3);
   }
 
+  /* Glow effect container */
   .glow-effect {
     @apply relative;
   }
 
   .glow-effect::before {
     content: "";
-    @apply absolute inset-0 bg-privacy-glow opacity-50 blur-3xl -z-10;
+    @apply absolute inset-0 opacity-50 blur-3xl -z-10;
+    background: radial-gradient(ellipse at center, rgba(0, 255, 157, 0.15) 0%, transparent 70%);
+  }
+
+  /* Section divider with cipher accent */
+  .section-divider {
+    @apply relative border-t border-border;
+  }
+
+  .section-divider::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #00ff9d, transparent);
+  }
+
+  /* Grid pattern overlay */
+  .grid-overlay {
+    background-image:
+      linear-gradient(rgba(0, 255, 157, 0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 255, 157, 0.02) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Noise texture overlay */
+  .noise-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)'/%3E%3C/svg%3E");
+    opacity: 0.015;
+    pointer-events: none;
+    mix-blend-mode: overlay;
   }
 }
 
 @layer utilities {
+  /* Text gradient - cipher style */
   .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-accent to-privacy;
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, #00ff9d, #00d4ff);
   }
 
+  /* Shimmer effect */
   .shimmer {
-    @apply bg-gradient-to-r from-transparent via-white/10 to-transparent bg-[length:200%_100%] animate-shimmer;
+    @apply bg-gradient-to-r from-transparent via-white/5 to-transparent bg-[length:200%_100%] animate-shimmer;
+  }
+
+  /* Typing cursor effect */
+  .cursor-blink::after {
+    content: "_";
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+
+  /* Stagger animation delays */
+  .stagger-1 { animation-delay: 50ms; }
+  .stagger-2 { animation-delay: 100ms; }
+  .stagger-3 { animation-delay: 150ms; }
+  .stagger-4 { animation-delay: 200ms; }
+  .stagger-5 { animation-delay: 250ms; }
+
+  /* Glow text */
+  .text-glow {
+    text-shadow: 0 0 10px rgba(0, 255, 157, 0.5), 0 0 20px rgba(0, 255, 157, 0.3);
+  }
+
+  /* Border beam animation for buttons */
+  .border-beam {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .border-beam::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(0, 255, 157, 0.3), transparent);
+    background-size: 200% 100%;
+    animation: border-beam 3s linear infinite;
+    pointer-events: none;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    padding: 1px;
+    border-radius: inherit;
   }
 }
 
-/* Hide number input spinners (Firefox shows them by default) */
+/* Hide number input spinners */
 input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
@@ -98,24 +276,53 @@ input[type="number"]::-webkit-inner-spin-button {
   margin: 0;
 }
 
-/* Custom scrollbar */
+/* Custom scrollbar - cipher themed */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-background;
+  @apply bg-void;
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-border rounded-full hover:bg-muted;
+  @apply bg-border rounded-full;
+  border: 1px solid rgba(0, 255, 157, 0.1);
 }
 
-/* RainbowKit customization */
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-surface-3;
+  border-color: rgba(0, 255, 157, 0.2);
+}
+
+/* RainbowKit customization - cipher theme */
 [data-rk] {
-  --rk-colors-accentColor: #6366f1;
-  --rk-colors-accentColorForeground: white;
-  --rk-colors-modalBackground: #12121a;
-  --rk-colors-modalBorder: #2a2a3a;
+  --rk-colors-accentColor: #00ff9d;
+  --rk-colors-accentColorForeground: #08080c;
+  --rk-colors-modalBackground: #0f0f14;
+  --rk-colors-modalBorder: #1e1e28;
+  --rk-colors-modalText: #f0f0f5;
+  --rk-colors-modalTextSecondary: #8888a0;
+  --rk-colors-actionButtonBorder: #1e1e28;
+  --rk-colors-actionButtonBorderMobile: #1e1e28;
+  --rk-colors-closeButton: #8888a0;
+  --rk-colors-closeButtonBackground: #1e1e28;
+  --rk-colors-generalBorder: #1e1e28;
+  --rk-colors-generalBorderDim: #16161e;
+}
+
+/* Animation keyframes */
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(0, 255, 157, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(0, 255, 157, 0.5);
+  }
+}
+
+@keyframes border-beam {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
 }

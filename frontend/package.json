@@ -1,20 +1,20 @@
 {
-  "name": "privswap-frontend",
+  "name": "privacy-academy",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "sync": "node scripts/sync-sources.mjs",
+    "dev": "npm run sync && next dev",
+    "build": "npm run sync && next build",
     "start": "next start",
     "lint": "next lint"
   },
   "dependencies": {
-    "@railgun-community/shared-models": "^7.6.1",
-    "@railgun-community/wallet": "^10.4.0",
     "@rainbow-me/rainbowkit": "^2.1.2",
     "@tanstack/react-query": "^5.45.0",
-    "localforage": "^1.10.0",
     "next": "14.2.3",
+    "poseidon-lite": "^0.3.0",
+    "postgres": "^4.1.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "viem": "^2.13.6",

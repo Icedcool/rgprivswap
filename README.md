@@ -1,4 +1,61 @@
-# PrivateSwap Educational Demo
+# Privacy Academy
+
+A hands-on course in privacy infrastructure on Sepolia, in the style of Ethernaut. Each level gives the
+student's wallet a live contract and one new primitive. Every action is staged in an inspector that shows
+the function, the raw calldata, a dry run, and the equivalent `cast` command before anything is signed,
+then the receipt, events and state changes after.
+
+## How it fits together
+
+- `contracts/src/academy/Academy.sol` registers levels and records each wallet's progress on chain.
+- Each level in `contracts/src/academy/levels/` is an instance contract plus a factory with
+  `createInstance(player)` and `validateInstance(instance, player)`.
+- `frontend/src/levels/` holds one file per level: its interface, lesson text and workspace.
+  `frontend/src/levels/index.ts` lists them in the same order `DeployAcademy.s.sol` registers them.
+- `frontend/src/lib/academy/inspector.tsx` is the call inspector every level and platform action goes through.
+- `/admin` is the instructor view: a roster stored in Postgres and a gradebook read live from `Academy`.
+
+| # | Level | Introduces |
+|---|-------|------------|
+| 0 | A public transaction | what an ordinary call reveals |
+| 1 | Hashes and commitments | Poseidon, hiding and binding |
+| 2 | Merkle trees | a shared tree, membership paths, root history |
+| 3 | Nullifiers | spend-once without marking the deposit |
+
+Later levels (proofs, the pool, relayers, notes, stealth addresses and more) are listed on the home page as planned.
+
+## Deploy
+
+```bash
+# 1. Contracts: writes addresses to frontend/src/lib/academy/deployments.json
+cd contracts
+forge test
+forge script script/DeployAcademy.s.sol --rpc-url sepolia --broadcast --slow --gas-estimate-multiplier 1000
+
+# 2. Frontend: commit deployments.json, then deploy frontend/ to Vercel
+cd ../frontend
+cp .env.example .env.local   # WalletConnect ID, RPC, DATABASE_URL, ADMIN_ADDRESSES, SESSION_SECRET
+npm install && npm run dev
+```
+
+Sepolia charges much more gas for stored contract code than Foundry 1.4 estimates locally, hence the
+multiplier (unused gas is refunded). If the PoseidonT3 library transaction still runs out of gas, send
+it by hand with `cast send --gas-limit 30000000` and pass `--libraries`. If a run stops partway, finish
+it with `--resume`, then check `deployments.json` against `broadcast/.../run-latest.json`: a re-run
+simulation overwrites the file with addresses it predicts, not the ones already deployed.
+
+The roster table is created on first use. Student names live only in the database; the chain sees wallet
+addresses. To add a level, write its contract and factory, register it in `DeployAcademy.s.sol`, and add a
+file in `frontend/src/levels/`.
+
+Local builds need Node 18 to 24. Node 25 ships an experimental `localStorage` that breaks the wallet
+libraries during prerender; if you are on 25, run with `NODE_OPTIONS=--no-experimental-webstorage`.
+
+---
+
+# Swap sandbox (original demo)
+
+The original PrivateSwap demo is still served at `/sandbox`. The rest of this document describes it.
 
 An educational demonstration of Railgun-inspired privacy pool concepts on Sepolia testnet. This project shows how commitments, nullifiers, and shielded transactions can provide privacy for DEX swaps.
 
