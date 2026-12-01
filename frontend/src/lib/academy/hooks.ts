@@ -6,6 +6,7 @@ import { usePublicClient, useReadContract, useWalletClient } from "wagmi";
 import { useQuery } from "@tanstack/react-query";
 import { ACADEMY, academyAbi, isDeployed } from "./chain";
 import { hash2, merklePath, randomField } from "./crypto";
+import { prove } from "./prover";
 import type { LevelDef } from "@/levels/kit";
 
 /** A wallet's attempt at every level, in course order, straight from the Academy contract. */
@@ -58,9 +59,10 @@ export function useConsole(level: LevelDef, instance?: Address, player?: Address
         "academy.poseidon(a, b)": "the hash used on chain, on BigInts",
         "academy.randomField()": "a fresh random secret",
         "academy.merklePath(leaves, index)": "siblings and root for a leaf",
+        "academy.prove(circuit, inputs)": "a Groth16 proof from preimage, withdraw or transfer",
       });
     Object.assign(window, {
-      academy: { player, instance, contract, abi: level.abi, poseidon: hash2, randomField, merklePath, help },
+      academy: { player, instance, contract, abi: level.abi, poseidon: hash2, randomField, merklePath, prove, help },
     });
     console.log(
       `%c${level.contract} %c${instance}\n%cType academy.help() to see what is available.`,

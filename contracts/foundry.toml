@@ -6,7 +6,10 @@ solc = "0.8.24"
 via_ir = true
 optimizer = true
 optimizer_runs = 200
-fs_permissions = [{ access = "write", path = "../frontend/src/lib/academy" }]
+fs_permissions = [
+    { access = "read-write", path = "../frontend/src/lib/academy" },
+    { access = "read", path = "test/fixtures" }
+]
 
 # The Poseidon library is one large assembly block that the IR pipeline takes many
 # minutes to optimise, so it and everything importing it use the legacy pipeline.
