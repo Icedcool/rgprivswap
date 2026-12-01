@@ -3,7 +3,6 @@ import postgres from "postgres";
 export interface Student {
   id: number;
   name: string;
-  student_id: string;
   wallet: string;
   previous_wallets: string[];
   cohort: string;
@@ -28,7 +27,6 @@ export function db(): Promise<postgres.Sql> {
       create table if not exists students (
         id bigserial primary key,
         name text not null,
-        student_id text not null default '',
         wallet text not null unique,
         previous_wallets text[] not null default '{}',
         cohort text not null default '',

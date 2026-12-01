@@ -19,9 +19,9 @@ export const POST = route(async (request) => {
 
   const sql = await db();
   const saved = await sql<Student[]>`
-    insert into students ${sql(parsed as StudentInput[], "name", "student_id", "wallet", "cohort")}
+    insert into students ${sql(parsed as StudentInput[], "name", "wallet", "cohort")}
     on conflict (wallet) do update
-      set name = excluded.name, student_id = excluded.student_id, cohort = excluded.cohort
+      set name = excluded.name, cohort = excluded.cohort
     returning *`;
   return NextResponse.json(saved);
 });

@@ -14,7 +14,6 @@ export const PATCH = route<Context>(async (request, { params }) => {
   const [saved] = await sql<Student[]>`
     update students set
       name = ${student.name},
-      student_id = ${student.student_id},
       cohort = ${student.cohort},
       previous_wallets = case
         when wallet <> ${student.wallet} then array_append(previous_wallets, wallet)

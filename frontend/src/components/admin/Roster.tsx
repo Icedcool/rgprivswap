@@ -4,10 +4,9 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, parseCsv, type Student, type StudentDraft } from "./api";
 
-const EMPTY: StudentDraft = { name: "", student_id: "", wallet: "", cohort: "" };
+const EMPTY: StudentDraft = { name: "", wallet: "", cohort: "" };
 const COLUMNS: { key: keyof StudentDraft; label: string; placeholder: string }[] = [
   { key: "name", label: "Name", placeholder: "Ada Lovelace" },
-  { key: "student_id", label: "Student ID", placeholder: "al123" },
   { key: "wallet", label: "Wallet", placeholder: "0x…" },
   { key: "cohort", label: "Cohort", placeholder: "Spring 2027" },
 ];
@@ -43,6 +42,7 @@ export function Roster({ students }: { students: Student[] }) {
   const add = (drafts: StudentDraft[], done: () => void) =>
     change.mutate({ path: "students", method: "POST", body: { students: drafts } }, { onSuccess: done });
   const pending = parseCsv(csv);
+  const skipped = csv.split("\n").filter((line) => line.trim()).length - pending.length;
   const action = "font-mono text-[11px] uppercase tracking-widest text-muted hover:text-cipher";
 
   return (
@@ -94,7 +94,6 @@ export function Roster({ students }: { students: Student[] }) {
               ) : (
                 <tr key={student.id} className="hover:bg-card">
                   <td className="px-4 py-3 text-text-primary">{student.name}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-text-secondary">{student.student_id}</td>
                   <td className="px-4 py-3 font-mono text-xs text-text-secondary">
                     {student.wallet}
                     {student.previous_wallets.length > 0 && (
@@ -126,16 +125,21 @@ export function Roster({ students }: { students: Student[] }) {
       <div className="card space-y-3">
         <div className="font-mono text-[11px] uppercase tracking-widest text-text-secondary">bulk import</div>
         <p className="text-sm text-text-secondary">
-          Paste one student per line as <code className="text-cipher">name, student id, wallet, cohort</code>. A wallet
+          Paste one student per line, straight from a spreadsheet or as <code className="text-cipher">name, wallet, cohort</code>. A wallet
           already on the roster has its details updated. Changing a wallet with <em>edit</em> keeps the old one, so
           earlier completions still count.
         </p>
         <textarea
           className="input-field h-28 w-full font-mono text-xs"
-          placeholder={"Ada Lovelace, al123, 0x…, Spring 2027"}
+          placeholder={"Ada Lovelace, 0x…, Spring 2027"}
           value={csv}
           onChange={(event) => setCsv(event.target.value)}
         />
+        {skipped > 0 && (
+          <p className="font-mono text-xs text-alert">
+            {skipped} line{skipped === 1 ? "" : "s"} skipped: no name followed by a full 0x wallet address.
+          </p>
+        )}
         <button className="btn-primary text-sm" disabled={pending.length === 0} onClick={() => add(pending, () => setCsv(""))}>
           Import {pending.length || ""} student{pending.length === 1 ? "" : "s"}
         </button>
