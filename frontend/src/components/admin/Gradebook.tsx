@@ -54,12 +54,11 @@ export function Gradebook({ students }: { students: Student[] }) {
 
   const exportCsv = () =>
     downloadCsv("academy-grades.csv", [
-      ["name", "student_id", "wallet", "cohort", ...LEVELS.map((level) => level.slug), "completed"],
+      ["name", "wallet", "cohort", ...LEVELS.map((level) => level.slug), "completed"],
       ...shown.map((student) => {
         const cells = grades.get(student.id) ?? [];
         return [
           student.name,
-          student.student_id,
           student.wallet,
           student.cohort,
           ...cells.map((cell) => (cell.completedAt > 0n ? new Date(Number(cell.completedAt) * 1000).toISOString() : "")),
@@ -113,7 +112,6 @@ export function Gradebook({ students }: { students: Student[] }) {
                   <tr className="cursor-pointer hover:bg-card" onClick={() => setOpen(open === student.id ? undefined : student.id)}>
                     <td className="px-4 py-3">
                       <span className="text-text-primary">{student.name}</span>
-                      <span className="ml-2 font-mono text-xs text-muted">{student.student_id}</span>
                     </td>
                     {cells.map((cell, index) => (
                       <td key={index} className="px-2 py-3 text-center">

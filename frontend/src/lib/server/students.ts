@@ -2,7 +2,6 @@ import { isAddress } from "viem";
 
 export interface StudentInput {
   name: string;
-  student_id: string;
   wallet: string;
   cohort: string;
 }
@@ -12,7 +11,6 @@ export function parseStudent(raw: Partial<Record<keyof StudentInput, unknown>>):
   const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
   const student = {
     name: text(raw.name),
-    student_id: text(raw.student_id),
     wallet: text(raw.wallet).toLowerCase(),
     cohort: text(raw.cohort),
   };

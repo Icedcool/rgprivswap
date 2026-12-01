@@ -1,13 +1,12 @@
 export interface Student {
   id: number;
   name: string;
-  student_id: string;
   wallet: `0x${string}`;
   previous_wallets: `0x${string}`[];
   cohort: string;
 }
 
-export type StudentDraft = Pick<Student, "name" | "student_id" | "cohort"> & { wallet: string };
+export type StudentDraft = Pick<Student, "name" | "cohort"> & { wallet: string };
 
 /** Call an admin API route and return its JSON, or throw the server's own error message. */
 export async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
@@ -21,13 +20,19 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   return data;
 }
 
-/** Parse pasted roster lines: name, student id, wallet, cohort. A header row is skipped. */
+const WALLET = /^0x[0-9a-fA-F]{40}$/;
+
+/**
+ * Parse pasted roster lines: name, wallet, cohort, separated by commas or tabs
+ * (a paste from a spreadsheet uses tabs). The wallet is found by its shape, so
+ * extra columns between the name and the wallet are ignored, as is a header row.
+ */
 export function parseCsv(text: string): StudentDraft[] {
-  return text
-    .split("\n")
-    .map((line) => line.split(",").map((cell) => cell.trim()))
-    .filter((cells) => cells.length >= 3 && cells[2].startsWith("0x"))
-    .map(([name, student_id, wallet, cohort = ""]) => ({ name, student_id, wallet, cohort }));
+  return text.split("\n").flatMap((line) => {
+    const cells = line.split(/[,\t]/).map((cell) => cell.trim());
+    const at = cells.findIndex((cell) => WALLET.test(cell));
+    return at > 0 && cells[0] ? [{ name: cells[0], wallet: cells[at], cohort: cells[at + 1] ?? "" }] : [];
+  });
 }
 
 export function downloadCsv(filename: string, rows: (string | number)[][]) {
