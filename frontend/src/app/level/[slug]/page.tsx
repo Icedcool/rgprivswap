@@ -105,10 +105,17 @@ export default function LevelPage({ params }: { params: { slug: string } }) {
               )}
             </div>
 
-            {!isDeployed || !factory ? (
+            {isDeployed && !factory ? (
+              <Notice>
+                This level&apos;s contracts are not on chain yet, so it is read-only. The Academy&apos;s owner adds
+                them with{" "}
+                <code className="text-cipher">forge script script/DeployAcademy.s.sol:AddProofLevels --rpc-url sepolia --broadcast</code>{" "}
+                from <code>contracts/</code>.
+              </Notice>
+            ) : !factory ? (
               <Notice>
                 The Academy contracts are not deployed yet, so this level is read-only. Run{" "}
-                <code className="text-cipher">forge script script/DeployAcademy.s.sol --rpc-url sepolia --broadcast</code>{" "}
+                <code className="text-cipher">forge script script/DeployAcademy.s.sol:DeployAcademy --rpc-url sepolia --broadcast</code>{" "}
                 from <code>contracts/</code>.
               </Notice>
             ) : !player ? (

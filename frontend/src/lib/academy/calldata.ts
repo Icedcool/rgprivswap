@@ -28,7 +28,7 @@ const isDynamic = (type: string) => type === "string" || type === "bytes" || typ
 
 /**
  * Split ABI-encoded calldata into its 4-byte selector and 32-byte words, and say
- * what each word is. Static arguments occupy one head word. Dynamic ones put an
+ * what each word is. Static arguments sit in the head. Dynamic ones put an
  * offset in the head and their length and contents in the tail.
  */
 export function dissect(abi: Abi, functionName: string, args: readonly unknown[] = []): Dissection {
@@ -38,17 +38,25 @@ export function dissect(abi: Abi, functionName: string, args: readonly unknown[]
   const hexWords = body.match(/.{64}/g) ?? [];
   const inputs = item.inputs.map((input, i) => ({ name: input.name || `arg${i}`, type: input.type }));
 
-  const tails = inputs
-    .map((input, arg) => ({ arg, start: isDynamic(input.type) ? Number(BigInt("0x" + hexWords[arg])) / 32 : -1 }))
+  // A fixed-size array such as uint256[8] is static: its elements sit in the head, one word each.
+  const head = inputs.flatMap((input, arg) => {
+    const length = isDynamic(input.type) ? 1 : Number(/\[(\d+)\]$/.exec(input.type)?.[1] ?? 1);
+    return Array.from({ length }, (_, element) => ({
+      arg,
+      label: isDynamic(input.type) ? `${input.name} offset` : length > 1 ? `${input.name}[${element}]` : input.name,
+    }));
+  });
+
+  const tails = head
+    .map(({ arg }, position) => ({
+      arg,
+      start: isDynamic(inputs[arg].type) ? Number(BigInt("0x" + hexWords[position])) / 32 : -1,
+    }))
     .filter((tail) => tail.start >= 0)
     .sort((a, b) => a.start - b.start);
 
   const words = hexWords.map((hex, position): CalldataWord => {
-    if (position < inputs.length) {
-      const input = inputs[position];
-      const label = isDynamic(input.type) ? `${input.name} offset` : input.name;
-      return { hex, arg: position, label };
-    }
+    if (position < head.length) return { hex, ...head[position] };
     const tail = tails.filter((candidate) => candidate.start <= position).at(-1)!;
     const input = inputs[tail.arg];
     const element = input.type.endsWith("[]") ? `${input.name}[${position - tail.start - 1}]` : `${input.name} bytes`;

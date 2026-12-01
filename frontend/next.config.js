@@ -19,7 +19,8 @@ const nextConfig = {
 
     // Only apply externals on server-side to avoid chunk loading issues
     if (isServer) {
-      config.externals.push("pino-pretty", "lokijs", "encoding");
+      // snarkjs only ever runs in the browser, where a dynamic import loads it.
+      config.externals.push("pino-pretty", "lokijs", "encoding", "snarkjs");
     }
 
     return config;
